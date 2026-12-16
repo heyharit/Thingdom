@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Blueprint 01: Crafting the Core — The Alchemist's Lab</title>
+    <meta name="description"
+        content="The raw, commented source code for a minimalist timer—the foundational engine of the Time Weaver. Get your hands dirty and see the core logic in action." />
+    <meta name="author" content="Thingdom" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@400;500;600&family=Fira+Code:wght@500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/cursor.css">
+    <style>
+        :root {
+            --background: 240 10% 3.9%;
+            --foreground: 0 0% 98%;
+            --primary: 130, 100%, 55%;
+            --secondary: 300, 100%, 70%;
+            --muted: 240 5% 25%;
+            --muted-foreground: 240 5% 65%;
+            --accent: 180, 100%, 50%;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            background-color: hsl(var(--background));
+            color: hsl(var(--foreground));
+            overflow-x: hidden;
+            position: relative;
+            padding-bottom: 200px;
+        }
+
+        body::after {
+            /* Grid */
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-image: linear-gradient(hsla(var(--primary), 0.1) 1px, transparent 1px), linear-gradient(90deg, hsla(var(--primary), 0.1) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        body::before {
+            /* Scanlines */
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 255, 255, 0.1) 50%);
+            background-size: 100% 4px;
+            z-index: 2;
+            pointer-events: none;
+            animation: scan 10s linear infinite;
+            mix-blend-mode: overlay;
+        }
+
+        @keyframes scan {
+            from {
+                background-position: 0 0;
+            }
+
+            to {
+                background-position: 0 100%;
+            }
+        }
+
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        nav {
+            padding: 1.5rem 0;
+            border-bottom: 1px solid hsla(var(--primary), 0.2);
+            position: relative;
+            z-index: 20;
+        }
+
+        nav .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: hsl(var(--foreground));
+        }
+
+        nav h4 {
+            font-weight: 600;
+            font-size: 1.25rem;
+            font-family: 'Fira Code', monospace;
+        }
+
+        nav .text-gradient-primary {
+            color: hsl(var(--primary));
+        }
+
+        .article-header {
+            padding: 6rem 0 4rem;
+            text-align: center;
+        }
+
+        .article-category {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border: 1px solid hsl(var(--secondary));
+            color: hsl(var(--secondary));
+            font-family: 'Fira Code', monospace;
+            font-size: 0.875rem;
+            border-radius: 99px;
+            margin-bottom: 1.5rem;
+        }
+
+        .article-header h1 {
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            font-weight: 800;
+            line-height: 1.1;
+            color: hsl(var(--primary));
+            text-shadow: 0 0 5px hsl(var(--primary)), 0 0 15px hsl(var(--primary));
+        }
+
+        .article-header .subtitle {
+            font-size: 1.25rem;
+            color: hsl(var(--muted-foreground));
+            max-width: 650px;
+            margin: 1.5rem auto 0;
+            line-height: 1.7;
+        }
+
+        main h2 {
+            font-size: 2rem;
+            color: hsl(var(--accent));
+            margin-top: 4rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        main h2::before {
+            content: '>';
+            position: absolute;
+            left: 0;
+            top: 0;
+            font-family: 'Fira Code', monospace;
+            text-shadow: 0 0 8px hsl(var(--accent));
+            animation: blink 1.5s infinite steps(1);
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0;
+            }
+        }
+
+        main p,
+        main li {
+            font-size: 1.1rem;
+            color: hsl(var(--muted-foreground));
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+        }
+
+        main strong {
+            color: hsl(var(--foreground));
+            font-weight: 600;
+        }
+
+        main code {
+            background: hsl(var(--muted));
+            color: hsl(var(--accent));
+            padding: 0.2rem 0.4rem;
+            border-radius: 0.25rem;
+            font-family: 'Fira Code', monospace;
+        }
+
+        main ul {
+            list-style: none;
+            padding-left: 1rem;
+        }
+
+        main li {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        main li::before {
+            content: '//';
+            position: absolute;
+            left: 0;
+            color: hsl(var(--primary));
+            font-family: 'Fira Code', monospace;
+            opacity: 0.6;
+        }
+
+        /* Tool Styles */
+        .timers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .timer-card {
+            background: rgba(10, 20, 35, 0.5);
+            backdrop-filter: blur(5px);
+            border: 1px solid hsla(var(--primary), 0.3);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .timer-card:hover {
+            transform: translateY(-5px);
+            border-color: hsl(var(--primary));
+            box-shadow: 0 8px 32px hsla(var(--primary), 0.15);
+        }
+
+        .timer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .timer-name {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: hsl(var(--foreground));
+            font-family: 'Poppins', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .timer-time {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.875rem;
+            color: hsl(var(--muted-foreground));
+        }
+
+        .timer-time.finished {
+            color: hsl(var(--accent));
+            font-weight: 700;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: hsl(var(--muted-foreground));
+            cursor: pointer;
+            padding: 0.25rem;
+            transition: color 0.2s;
+        }
+
+        .delete-btn:hover {
+            color: hsl(var(--secondary));
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 0.5rem;
+            background: hsl(var(--muted));
+            border-radius: 0.25rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, hsl(var(--accent)), hsl(var(--primary)));
+            transition: width 1s linear;
+        }
+
+        .input-section {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: hsla(var(--background), 0.8);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid hsla(var(--primary), 0.2);
+            padding: 1.5rem;
+            z-index: 100;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        #duration-input {
+            max-width: 165px;
+        }
+
+        .input-container {
+            max-width: 48rem;
+            margin: 0 auto;
+        }
+
+        .input-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .input-wrapper {
+            background: rgba(10, 20, 35, 0.7);
+            border: 1px solid hsla(var(--primary), 0.3);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: hsl(var(--primary));
+            box-shadow: 0 0 0 3px hsla(var(--primary), 0.2);
+        }
+
+        .input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 0.875rem 1rem;
+            color: hsl(var(--foreground));
+            font-size: 1rem;
+            font-family: 'Fira Code', monospace;
+        }
+
+        .input:focus {
+            outline: none;
+        }
+
+        .input::placeholder {
+            color: hsl(var(--muted-foreground));
+        }
+
+        button {
+            background: hsl(var(--primary));
+            color: hsl(var(--primary-foreground));
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            font-family: 'Fira Code', monospace;
+            transition: all 0.2s ease;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px hsla(var(--primary), 0.3);
+        }
+
+        .article-content h2{
+            font-size: clamp(1.5rem, 4vw, 2rem);
+        }
+    </style>
+</head>
+
+<body class="crt-flicker">
+    <div class="cursor"></div>
+    <div class="cursor-glow"></div>
+    <nav id="navbar">
+        <div class="container">
+            <a href="../index.html" class="logo-link">
+                <h4><span class="text-gradient-primary">Thing</span>dom</h4>
+            </a>
+        </div>
+    </nav>
+
+    <header class="article-header">
+        <div class="container">
+            <span class="article-category">Prototype</span>
+            <h1>Crafting the Core</h1>
+            <p class="subtitle">Theory is nothing without practice. This is the raw, commented source code for a
+                minimalist timer—the foundational engine of the Time Weaver. Get your hands dirty and see the logic in
+                action.</p>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <h2>Interactive Schematic</h2>
+            <p>This is a live, functional instance of the core timer script. Use the input terminal below to create your
+                own timers and see the engine at work. The code that powers this demo is deconstructed in the source
+                analysis section further down.</p>
+            <div id="app">
+                <div id="timers" class="timers-grid"></div>
+            </div>
+
+            <div class="article-content">
+                <h2>Source Code Deconstruction</h2>
+                <p>The entire system is built on a few core JavaScript concepts: parsing user input, managing an array
+                    of timer objects, and using `setInterval` to update the UI every second. No complex frameworks are
+                    needed.</p>
+                <p>A common execution algorithm for this kind of tool is the **Pomodoro Technique**, a time management
+                    method that uses a timer to break down work into intervals, traditionally 25 minutes in length,
+                    separated by short breaks. You can use the schematic above to run your own Pomodoros:</p>
+                <ul>
+                    <li><strong>Set Execution Timer:</strong> Create a timer named "Work Sprint" for `25m`.</li>
+                    <li><strong>Engage with Undivided Attention:</strong> Execute the task until the timer completes.
+                    </li>
+                    <li><strong>Set Recovery Timer:</strong> Create a timer for `5m` for a short break.</li>
+                    <li><strong>Repeat Cycle:</strong> After four cycles, initiate a longer recovery period of `15m` to
+                        `30m`.</li>
+                </ul>
+
+                <h2>System Call: Notifications</h2>
+                <p>A silent timer is a passive observer. To make it an active tool, it must be able to signal
+                    completion. This prototype requests permission to use the browser's built-in Notification API. When
+                    a timer's `endTime` is reached, it triggers a system call to push a notification, alerting you that
+                    an operation is complete.</p>
+                <p>This transforms the tool from a simple clock into an accountable partner. By giving each task a name
+                    and duration, you create a digital contract. The notification is the system holding you to it. This
+                    is the first step in turning abstract goals into concrete, scheduled blocks of execution time.</p>
+            </div>
+        </div>
+    </main>
+
+    <div class="input-section">
+        <div class="input-container">
+            <form id="add-timer-form" class="input-form">
+                <div class="input-wrapper">
+                    <input type="text" id="name-input" class="input" placeholder="> Operation Name_" required
+                        autocomplete="off" />
+                </div>
+                <div class="input-row">
+                    <div class="input-wrapper" style="flex: 1;">
+                        <input type="text" id="duration-input" class="input" placeholder="Duration (e.g., 25m, 1h 30m)"
+                            required autocomplete="off" inputmode="text" />
+                    </div>
+                    <button type="submit" id="submit-btn">EXECUTE</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/cursor.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            function requestNotificationPermission() { if ('Notification' in window && Notification.permission !== 'granted' && Notification.permission !== 'denied') { Notification.requestPermission(); } }
+            requestNotificationPermission();
+
+            let timers = [];
+            const timersContainer = document.getElementById('timers');
+            const nameInput = document.getElementById('name-input');
+            const durationInput = document.getElementById('duration-input');
+            const form = document.getElementById('add-timer-form');
+
+            function parseDuration(input) {
+                if (!isNaN(parseFloat(input)) && isFinite(input)) { return parseFloat(input) * 60 * 1000; }
+                const regex = /(?:(\d+)\s*d)?\s*(?:(\d+)\s*h)?\s*(?:(\d+)\s*m)?\s*(?:(\d+)\s*s)?/i;
+                const matches = input.match(regex);
+                if (!matches) return null;
+                const days = parseInt(matches[1] || 0); const hours = parseInt(matches[2] || 0);
+                const minutes = parseInt(matches[3] || 0); const seconds = parseInt(matches[4] || 0);
+                return (days * 86400 + hours * 3600 + minutes * 60 + seconds) * 1000;
+            }
+
+            function formatTime(ms) {
+                if (ms < 0) ms = 0;
+                const totalSeconds = Math.floor(ms / 1000); const seconds = totalSeconds % 60;
+                const totalMinutes = Math.floor(totalSeconds / 60); const minutes = totalMinutes % 60;
+                const totalHours = Math.floor(totalMinutes / 60); const hours = totalHours % 24;
+                const days = Math.floor(totalHours / 24);
+                return [days > 0 ? `${days}d` : null, hours > 0 ? `${hours}h` : null, minutes > 0 ? `${minutes}m` : null, `${seconds}s`].filter(Boolean).join(' ');
+            }
+
+            function renderTimers() {
+                timersContainer.innerHTML = '';
+                if (timers.length === 0) {
+                    timersContainer.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; color: hsl(var(--muted-foreground)); padding: 4rem 0; font-family: 'Fira Code', monospace;">[SYSTEM IDLE... Awaiting input]</p>`;
+                }
+                timers.forEach((timer, index) => {
+                    const remaining = timer.endTime - Date.now();
+                    const isFinished = remaining <= 0;
+                    const card = document.createElement('div');
+                    card.className = `timer-card ${isFinished ? 'finished' : ''}`;
+                    card.innerHTML = `
+                        <div class="timer-header">
+                            <div>
+                                <h3 class="timer-name">${timer.name}</h3>
+                                <p class="timer-time ${isFinished ? 'finished' : ''}" data-end-time="${timer.endTime}">${isFinished ? '[COMPLETE]' : formatTime(remaining)}</p>
+                            </div>
+                            <button class="delete-btn" onclick="deleteTimer(${index})"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/><path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/></svg></button>
+                        </div>
+                        <div class="progress-bar"><div class="progress-fill" style="width: ${isFinished ? 100 : Math.max(0, 100 - (remaining / timer.duration) * 100)}%;"></div></div>`;
+                    timersContainer.appendChild(card);
+                });
+            }
+
+            function updateTimers() {
+                let anyFinished = false;
+                timers.forEach(timer => {
+                    if (!timer.notified && timer.endTime - Date.now() <= 0) {
+                        notifyUser(timer.name);
+                        timer.notified = true;
+                        anyFinished = true;
+                    }
+                });
+                if (anyFinished) saveTimers();
+                renderTimers();
+            }
+
+            function notifyUser(timerName) {
+                if (!('Notification' in window) || Notification.permission !== 'granted') return;
+                new Notification('OPERATION COMPLETE', { body: `Execution of "${timerName}" has finished.`, icon: '../favicon.ico' });
+            }
+
+            function addTimer(name, duration) {
+                const endTime = Date.now() + duration;
+                timers.push({ name, duration, endTime, notified: false });
+                timers.sort((a, b) => a.endTime - b.endTime);
+                saveTimers(); renderTimers();
+            }
+
+            window.deleteTimer = function (index) { timers.splice(index, 1); saveTimers(); renderTimers(); }
+            function saveTimers() { localStorage.setItem('glitch_timers', JSON.stringify(timers)); }
+            function loadTimers() { const saved = localStorage.getItem('glitch_timers'); if (saved) { timers = JSON.parse(saved); renderTimers(); } }
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = nameInput.value.trim(); const durationStr = durationInput.value.trim();
+                const durationMs = parseDuration(durationStr);
+                if (name && durationMs > 0) {
+                    addTimer(name, durationMs); nameInput.value = ''; durationInput.value = '';
+                } else {
+                    durationInput.style.borderColor = 'hsl(var(--secondary))';
+                    setTimeout(() => { durationInput.style.borderColor = '' }, 2000);
+                }
+            });
+
+            loadTimers();
+            setInterval(updateTimers, 1000);
+        });
+    </script>
+</body>
+
+</html>

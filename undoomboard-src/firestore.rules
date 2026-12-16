@@ -1,0 +1,95 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(groupId) {
+      return isSignedIn() &&
+             get(/databases/$(database)/documents/groups/$(groupId)).data.ownerUid
+             == request.auth.uid;
+    }
+
+    function isMember(groupId) {
+      return isSignedIn() &&
+             exists(/databases/$(database)/documents/groups/$(groupId)/members/$(request.auth.uid));
+    }
+
+    // Basic timer schema validation
+    function timerValid(d) {
+      return
+        d.keys().hasAll(['name','category','durationSeconds','endTimeMs','isRepeating','backgroundType','updatedAt','updatedBy','deleted']) &&
+        d.name is string &&
+        d.category is string &&
+        d.durationSeconds is int && d.durationSeconds >= 0 &&
+        d.endTimeMs is int && d.endTimeMs >= 0 &&
+        d.isRepeating is bool &&
+        d.backgroundType is int && d.backgroundType >= 0 && d.backgroundType <= 2 &&
+        d.deleted is bool &&
+        d.updatedBy is string && d.updatedBy.size() > 0 &&
+        d.updatedAt is timestamp;
+    }
+
+    match /groups/{groupId} {
+      // Anyone signed in can read the group doc (metadata only).
+      // Do NOT store secrets here; keep tokens in members/.
+      allow read: if isSignedIn();
+
+      // Create a group: caller must be the owner and code must be valid
+      allow create: if isSignedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['code','name','ownerUid','createdAt'])
+        && request.resource.data.code is string
+        && request.resource.data.code.matches('^[A-HJ-NP-Z2-9]{6}$') // no 0/O/1/I
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0;
+
+      // Only the owner can update/delete the group metadata
+      allow update, delete: if isOwner(groupId);
+
+      // ---- members subcollection ----
+      match /members/{uid} {
+        // A user can create/read/update/delete ONLY their own member doc
+        allow create, update: if isSignedIn() && request.auth.uid == uid;
+        allow delete: if isOwner(groupId) || (isSignedIn() && request.auth.uid == uid);
+
+        // Read/list is allowed for ANY member of the group (so clients can see headcount)
+        allow read, list: if isMember(groupId);
+      }
+
+      // ---- timers subcollection ----
+      match /timers/{timerId} {
+        // Only members can read timers
+        allow get, list: if isMember(groupId);
+
+        // Only members can write timers, and payload must validate
+        allow create, update: if isMember(groupId) && timerValid(request.resource.data);
+
+        // Deletes must come from a member
+        allow delete: if isMember(groupId);
+      }
+    }
+
+    // ---- UnDoomBoard private vaults & selective public links ----
+    match /undoomUsers/{uid}/{document=**} {
+      allow read, write: if isSignedIn() && request.auth.uid == uid;
+    }
+
+    match /undoomPublic/{publicId} {
+      allow read: if true;
+      allow create: if isSignedIn()
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow update, delete: if isSignedIn()
+        && resource.data.ownerUid == request.auth.uid;
+    }
+
+    match /undoomPublic/{publicId}/files/{fileId} {
+      allow read: if true;
+      allow write: if isSignedIn()
+        && get(/databases/$(database)/documents/undoomPublic/$(publicId)).data.ownerUid == request.auth.uid;
+    }
+  }
+}

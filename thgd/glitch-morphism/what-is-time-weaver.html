@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Time Weaver's Loom: An Intentional Timer — Thingdom</title>
+    <meta name="description"
+        content="A beautiful and soulful timer app designed to help you weave focus into your day. Create multiple timers, get notifications, and learn the philosophy of intentional time management." />
+    <meta name="author" content="Thingdom" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@400;500;600&family=Fira+Code:wght@500&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/cursor.css">
+    <style>
+        :root {
+            --background: 240 10% 3.9%;
+            --foreground: 0 0% 98%;
+            --primary: 262 83.3% 57.8%;
+            --primary-foreground: 0 0% 100%;
+            --secondary: 222.2 47.4% 11.2%;
+            --muted: 240 5% 25%;
+            --muted-foreground: 240 5% 65%;
+            --accent: 42, 100%, 50%;
+            /* Amber/Gold Accent */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            background-color: hsl(var(--background));
+            color: hsl(var(--foreground));
+            overflow-x: hidden;
+            padding-bottom: 200px;
+            /* Space for fixed footer */
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.025;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        nav {
+            padding: 1.5rem 0;
+            border-bottom: 1px solid hsl(var(--muted) / 0.5);
+        }
+
+        nav .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav .logo-link {
+            text-decoration: none;
+            color: hsl(var(--foreground));
+        }
+
+        nav h4 {
+            font-weight: 600;
+            font-size: 1.25rem;
+        }
+
+        .text-gradient-primary {
+            background: linear-gradient(135deg, hsl(var(--primary)), #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page-header {
+            text-align: center;
+            padding: 8rem 0 6rem;
+        }
+
+        .page-header h1 {
+            font-size: clamp(3rem, 6vw, 4.5rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            color: hsl(var(--primary));
+        }
+
+        .page-header .highlight {
+            color: hsl(var(--accent));
+        }
+
+        .page-header p {
+            font-size: 1.25rem;
+            font-weight: 500;
+            color: hsl(var(--muted-foreground));
+            max-width: 48rem;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        .article-content {
+            padding: 4rem 0;
+        }
+
+        .article-content h2 {
+            font-size: 2.25rem;
+            color: hsl(var(--accent));
+            margin-top: 3.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .article-content p {
+            font-size: 1.1rem;
+            color: hsl(var(--muted-foreground));
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+        }
+
+        .article-content strong {
+            color: hsl(var(--foreground));
+            font-weight: 600;
+        }
+
+        .article-content ul {
+            list-style: none;
+            padding-left: 1rem;
+            margin: 2rem 0;
+        }
+
+        .article-content li {
+            position: relative;
+            padding-left: 2rem;
+            margin-bottom: 1rem;
+            color: hsl(var(--muted-foreground));
+            line-height: 1.8;
+        }
+
+        .article-content li::before {
+            content: '✧';
+            position: absolute;
+            left: 0;
+            color: hsl(var(--primary));
+            font-size: 1.5rem;
+            line-height: 1.1;
+        }
+
+        /* Tool Styles */
+        .timers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .timer-card {
+            background: rgba(28, 15, 45, 0.6);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .timer-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 32px rgba(139, 92, 246, 0.15);
+            border-color: rgba(139, 92, 246, 0.4);
+        }
+
+        .timer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .timer-name {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #f1f5f9;
+        }
+
+        .timer-time {
+            font-size: 0.875rem;
+            color: #94a3b8;
+        }
+
+        .timer-time.finished {
+            color: #10b981;
+            font-weight: 700;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #64748b;
+            cursor: pointer;
+            padding: 0.25rem;
+            transition: color 0.2s;
+        }
+
+        .delete-btn:hover {
+            color: #ef4444;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 0.5rem;
+            background: #1e293b;
+            border-radius: 0.25rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #d97706, #fbbf24);
+            transition: width 1s linear;
+        }
+
+        .input-section {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 1, 24, 0.8);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(139, 92, 246, 0.2);
+            padding: 1.5rem;
+            z-index: 100;
+            box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .input-container {
+            max-width: 48rem;
+            margin: 0 auto;
+        }
+
+        .input-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .input-wrapper {
+            background: rgba(28, 15, 45, 0.6);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+        }
+
+        .input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 0.875rem 1rem;
+            color: #f1f5f9;
+            font-size: 1rem;
+        }
+
+        .input:focus {
+            outline: none;
+        }
+
+        .input::placeholder {
+            color: #64748b;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #d97706, #fbbf24);
+            color: #0f172a;
+            padding: 1rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4);
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.5);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="cursor"></div>
+    <div class="cursor-glow"></div>
+    <nav>
+        <div class="container">
+            <a href="/" class="logo-link">
+                <h4><span class="text-gradient-primary">Thing</span>dom</h4>
+            </a>
+        </div>
+    </nav>
+
+    <header class="page-header">
+        <div class="container">
+            <h1>The Time Weaver's <span class="highlight">Loom</span></h1>
+            <h2>Weave your game timers into seamless Telegram alerts.</h2><br>
+            <p>Time is the raw material of life. This tool is not a clock to race against, but a loom upon which you can
+                intentionally weave threads of focus, creativity, and rest throughout your day.</p>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+
+            <div class="timer-card">
+                <div class="timer-header">
+                    <div>
+                        <h3 class="timer-name">Love&Labyrinth</h3>
+                        <p class="timer-time">
+                            21 Days
+                        </p>
+                    </div>
+                    <button class="delete-btn">
+                        <!-- <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 64 64"
+                            fill="currentColor">
+                            <path
+                                d="M32 58s-1.8-1.2-4.7-3.4C14.7 44.8 4 35.3 4 23.5 4 14.1 11.6 6.5 21 6.5c5.3 0 10 2.6 13 6.7 3-4.1 7.7-6.7 13-6.7 9.4 0 17 7.6 17 17 0 11.8-10.7 21.3-23.3 31.1C33.8 56.8 32 58 32 58z" />
+                            <path fill="#fff"
+                                d="M21 12c-6.4 0-11.5 5.1-11.5 11.5 0 9.6 8.8 17.3 20.4 26.4 1 .8 1.9 1.5 2.8 2.2 1-.7 1.9-1.4 2.9-2.2C46.7 40.8 55.5 33.1 55.5 23.5 55.5 17.1 50.4 12 44 12c-4.6 0-8.7 2.6-10.8 6.4L32 21l-1.2-2.6C29.7 14.6 25.6 12 21 12zm2 8h6v2h-4v4h4v2h-6v-8zm14 0h6v6h-2v-4h-4v-2zm-4 8h6v2h-4v4h4v2h-6v-8z" />
+                        </svg> -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 64 64"
+                            fill="currentColor">
+                            <path
+                                d="M32 58s-2-1.3-5-3.6C14 44.2 4 34.9 4 23.5 4 13.8 12.1 6 21.7 6c4.9 0 9.5 2.3 12.3 6 2.8-3.7 7.4-6 12.3-6C51.9 6 60 13.8 60 23.5c0 11.4-10 20.7-23 30.9-3 2.3-5 3.6-5 3.6z" />
+                            <path fill="#fff"
+                                d="M21.5 12C15.1 12 10 17.1 10 23.5c0 8.9 8.2 16 19.5 24.6.9.7 1.8 1.4 2.5 1.9.8-.6 1.6-1.2 2.5-1.9C45.8 39.5 54 32.4 54 23.5 54 17.1 48.9 12 42.5 12c-4.2 0-8.1 2.4-10 6-1.9-3.6-5.8-6-10-6zm2 8h4v2h-2v2h2v2h-4v-6zm16 0h4v6h-2v-2h-2v-4zm-8 4h4v2h-2v2h2v2h-4v-6z" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 21dvw;"></div>
+                </div>
+            </div>
+
+            <div class="article-content">
+                <h2>The Alchemy of Time: Beyond the Ticking Clock</h2>
+                <p>We live in a world of constant digital noise. Notifications, emails, and endless feeds shatter our
+                    focus into a thousand tiny fragments. The result is a pervasive feeling of being busy but
+                    unproductive, of time slipping through our fingers like sand. The Time Weaver's Loom is an
+                    antidote—a simple but profound tool designed to help you reclaim your focus and work *with* time,
+                    not against it.</p>
+                <p>The philosophy is simple: **what you measure, you can manage.** By giving your tasks a defined
+                    beginning and end, you create "temporal anchors" in your day. These anchors prevent the drift of
+                    distraction and create pockets of deep, uninterrupted work.</p>
+
+                <h2>Weaving with Intent: The Pomodoro Technique & Beyond</h2>
+                <p>One of the most famous methods for weaving focus is the Pomodoro Technique. It’s a beautifully simple
+                    rhythm:</p>
+                <ul>
+                    <li><strong>Set a Timer:</strong> Choose a single task and set a timer for 25 minutes. This is your
+                        "Pomodoro."</li>
+                    <li><strong>Work with Undivided Attention:</strong> For those 25 minutes, you do nothing but that
+                        one task. No email, no social media, no "quick" checks. If a distraction comes to mind, write it
+                        down and return to your task.</li>
+                    <li><strong>Take a Short Break:</strong> When the timer rings, take a 5-minute break. Stand up,
+                        stretch, get a glass of water. Do something completely unrelated to your work.</li>
+                    <li><strong>Repeat:</strong> After four Pomodoros, take a longer break of 15-30 minutes.</li>
+                </ul>
+                <p>This technique works because it respects the natural ebb and flow of human concentration. It combats
+                    mental fatigue by building rest directly into the workflow. The Time Weaver's Loom is the perfect
+                    companion for this method, allowing you to set multiple timers for your work sprints and your
+                    breaks, all visible at a glance.</p>
+
+                <h2>Why Notifications Matter</h2>
+                <p>A simple timer is good, but a timer that actively calls you back is better. This tool is built around
+                    browser notifications. When a timer finishes, it doesn't just silently stop. It sends a signal—a
+                    digital bell—that your block of focused time is complete. This external cue is crucial for breaking
+                    the spell of deep work and reminding you to rest, or for pulling you back from a distraction and
+                    reminding you it's time to begin.</p>
+                <p>By giving each task a name and a duration, you are making a conscious pact with yourself. When that
+                    notification appears, it's not an interruption; it's the fulfillment of an intention you set
+                    earlier. It's a way to hold yourself accountable and transform abstract goals into concrete blocks
+                    of time. Start weaving your day with purpose.</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="../js/cursor.js"></script>
+</body>
+
+</html>

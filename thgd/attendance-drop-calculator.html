@@ -1,0 +1,3012 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aggregate Attendance Calculator</title>
+  <!-- <link rel="icon" href="/thgd/favicon.ico" type="image/x-icon"> -->
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/shepherd.js@10.0.1/dist/css/shepherd.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.7.6/lottie.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/shepherd.js@10.0.1/dist/js/shepherd.min.js"></script>
+
+  <script>
+    // This configures Tailwind to use the 'class' strategy for dark mode
+    tailwind.config = {
+      darkMode: 'class',
+    }
+  </script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="./css/cursor.css" rel="stylesheet">
+  <link href="./css/articles.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #f0f4f8;
+      --bg-secondary: #ffffff;
+      --bg-gradient: linear-gradient(180deg, #f0f4f8 0%, #e1e8ed 100%);
+      --text-primary: #1e293b;
+      --text-secondary: #64748b;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --border: #e2e8f0;
+      --gradient-primary: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+      --gradient-success: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+      --gradient-error: linear-gradient(135deg, #ef4444 0%, #f87171 100%);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+      --shadow-glow: 0 0 20px rgba(59, 130, 246, 0.3);
+      --radius: 1rem;
+      --radius-lg: 1.5rem;
+      --radius-full: 9999px;
+      --meshad: rgba(31, 38, 135, 0.4);
+      --foreground: 222 47% 11%;
+      --primary: 220 85% 56%;
+      --accent: 0 20% 98%;
+      --secondary: 200 90% 40%;
+      --muted: 220 15% 88%;
+      --muted-foreground: 220 8% 40%;
+      --shad: rgba(0, 0, 0, 0.75);
+      --shadhov: rgba(0, 0, 0, 0.9);
+
+    }
+
+    .dark {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-gradient: linear-gradient(180deg, #0f172a 0%, #020617 100%);
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --border: #334155;
+      --success: #34d399;
+      --warning: #facc15;
+      --error: #f87171;
+      --meshad: rgba(216, 251, 255, 0.4);
+      --foreground: 0 0% 98%;
+      --primary: 280 85% 68%;
+      --accent: 330 95% 68%;
+      --secondary: 190 95% 55%;
+      --muted: 240 10% 20%;
+      --muted-foreground: 240 5% 65%;
+      --shad: rgba(0, 0, 0, 0.85);
+      --shadhov: rgba(0, 0, 0, 1);
+    }
+
+    /* body,
+    a,
+    button,
+    input,
+    select,
+    label,
+    textarea {
+      cursor: none;
+    } */
+
+    /* Scrollbar Track */
+    ::-webkit-scrollbar {
+      width: 7px;
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background-color: #2a86ff;
+      border-radius: 10px;
+      border: 0.1px solid #f1f1f1;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: #555;
+    }
+
+    /* Replace your existing body style */
+    body {
+      /* font-family: 'Inter', sans-serif; */
+      /* Light Mode Gradient */
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      /* transition: background 0.5s ease; */
+    }
+
+    .dark body {
+      font-family: 'Inter', sans-serif;
+      background: hsl(240 20% 5%);
+      /* --background from Thingdom */
+      color: hsl(0 0% 98%);
+      /* --foreground from Thingdom */
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    .dark body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      opacity: 0.03;
+      pointer-events: none;
+      z-index: -1;
+      /* Place it behind content */
+    }
+
+    /* Replace your existing .card style */
+    .card {
+      background: var(--glass-bg-light);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border-radius: 1.25rem;
+      /* rounded-2xl */
+      border: 1px solid var(--glass-border-light);
+      box-shadow: 0 8px 32px 10px rgba(31, 38, 135, 0.3);
+      transition: background 0.3s ease, border 0.3s ease;
+    }
+
+    /* Add this new style to your <style> block */
+    .gradient-text {
+      background: linear-gradient(45deg, #3b82f6, #8b5cf6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-fill-color: transparent;
+    }
+
+    textarea {
+      min-height: 200px;
+    }
+
+    #max-drop-overlay.show #max-drop-card {
+      transform: translateY(0);
+    }
+
+    @media (max-width: 438px) {
+      ::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    .toggle-checkbox:checked+.toggle-label {
+      background-color: #3b82f6;
+      /* Tailwind's blue-500 */
+    }
+
+    .toggle-checkbox:checked+.toggle-label span {
+      transform: translateX(24px);
+      /* move the knob */
+    }
+
+    .shepherd-element {
+      border-radius: 0.75rem;
+      /* rounded-xl */
+      border: 1px solid;
+      border-color: #e5e7eb;
+      /* border-gray-200 */
+    }
+
+    .dark .shepherd-element {
+      border-color: #374151;
+      /* dark:border-gray-700 */
+    }
+
+    .shepherd-header {
+      background-color: #f9fafb;
+      /* bg-gray-50 */
+      padding: 0.75rem 1rem;
+      border-top-left-radius: 0.75rem;
+      border-top-right-radius: 0.75rem;
+    }
+
+    .dark .shepherd-header {
+      background-color: #374151;
+      /* dark:bg-gray-700 */
+    }
+
+    .shepherd-text {
+      padding: 1rem;
+      font-size: 0.875rem;
+      /* text-sm */
+      color: #374151;
+      /* text-gray-700 */
+    }
+
+    .dark .shepherd-text {
+      color: #d1d5db;
+      /* dark:text-gray-300 */
+    }
+
+    .shepherd-button {
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      /* rounded-lg */
+      font-weight: 600;
+      /* font-semibold */
+      transition-property: background-color;
+      transition-duration: 150ms;
+    }
+
+    .shepherd-button:not(.shepherd-button-secondary) {
+      background-color: #3b82f6;
+      /* bg-blue-500 */
+      color: white;
+    }
+
+    .shepherd-button:not(.shepherd-button-secondary):hover {
+      background-color: #2563eb;
+      /* hover:bg-blue-600 */
+    }
+
+    .shepherd-button.shepherd-button-secondary {
+      background-color: #e5e7eb;
+      /* bg-gray-200 */
+      color: #374151;
+      /* text-gray-700 */
+    }
+
+    .dark .shepherd-button.shepherd-button-secondary {
+      background-color: #4b5563;
+      /* dark:bg-gray-600 */
+      color: #f9fafb;
+      /* dark:text-gray-100 */
+    }
+
+    .tooltip-btn {
+      position: relative;
+    }
+
+    /* This is the tooltip text bubble */
+    .tooltip-btn::after {
+      /* Get the text from the data-tooltip attribute */
+      content: attr(data-tooltip);
+
+      /* Positioning */
+      position: absolute;
+      bottom: 100%;
+      /* Position it above the button */
+      left: 50%;
+      transform: translateX(-50%);
+      /* Center it horizontally */
+      margin-bottom: 8px;
+      /* Space between button and tooltip */
+
+      /* Styling - using our theme variables! */
+      background-color: #1f2937;
+      /* A dark background for both themes */
+      color: #f9fafb;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+      /* Keep the text on one line */
+
+      /* Drop shadow for depth */
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+
+      /* Initial state: hidden and slightly moved down */
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(-50%, 5px);
+      /* Start slightly down for a float-up effect */
+      transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out, visibility 0.2s;
+
+      /* Make sure the tooltip doesn't block mouse events */
+      pointer-events: none;
+    }
+
+    /* This shows the tooltip on hover */
+    .tooltip-btn:hover::after {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0);
+      /* Move back to final position */
+    }
+
+    /* Add these styles for inputs and textareas */
+    input[type="number"],
+    input[type="file"],
+    select,
+    textarea {
+      background: rgba(255, 255, 255, 0.5);
+      border: 1px solid rgba(209, 213, 219, 0.8);
+      transition: all 0.2s ease-in-out;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.4);
+      border-color: #3b82f6 !important;
+    }
+
+    /* Style the main Calculate button */
+    .calculate-btn {
+      background: linear-gradient(45deg, #2563eb, #7c3aed);
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+    }
+
+    .calculate-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+    }
+
+    .calculate-btn:active {
+      transform: translateY(0px) scale(0.98);
+      box-shadow: 0 2px 10px rgba(59, 130, 246, 0.3);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes scaleIn {
+      from {
+        transform: scale(0.95);
+        opacity: 0;
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-8px);
+      }
+    }
+
+    @keyframes drop-success {
+      0% {
+        box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
+        /* blue-500 */
+        transform: scale(1);
+      }
+
+      70% {
+        box-shadow: 0 0 0 10px rgba(59, 130, 246, 0);
+        transform: scale(1.02);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .drop-success-animation {
+      animation: drop-success 0.8s ease-out;
+    }
+
+    @keyframes pulse-warning {
+
+      0%,
+      100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4);
+        /* yellow-500 with opacity */
+      }
+
+      50% {
+        transform: scale(1.02);
+        box-shadow: 0 0 0 10px rgba(245, 158, 11, 0);
+      }
+    }
+
+    .pulse-warning-animation {
+      animation: pulse-warning 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
+    }
+
+    #toggle-sticky-message-fab.active {
+      background-color: #7c3aed;
+      /* purple-600 */
+      box-shadow: 0 0 20px rgba(124, 58, 237, 0.6);
+    }
+
+    #sticky-message-bar.genie-hide #sticky-message-content {
+      transform: translateY(80vh) translateX(30vw) scale(0);
+      opacity: 0;
+    }
+
+    .gradient-text-success {
+      background: linear-gradient(45deg, #10b981, #6ee7b7);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gradient-text-warning {
+      background: linear-gradient(45deg, #f59e0b, #fcd34d);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gradient-text-danger {
+      background: linear-gradient(45deg, #ef4444, #f87171);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Glow effect classes for the overlay card */
+    .glow-success {
+      box-shadow: 0 -10px 50px -15px rgba(16, 185, 129, 0.5);
+    }
+
+    .glow-warning {
+      box-shadow: 0 -10px 50px -15px rgba(245, 158, 11, 0.5);
+    }
+
+    .glow-danger {
+      box-shadow: 0 -10px 50px -15px rgba(239, 68, 68, 0.5);
+    }
+
+    /* ADD this new class */
+    .glass {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Remove background from the original card in dark mode */
+    .dark .card {
+      background: transparent;
+      /* This will let the glass effect show */
+      border: 1px solid var(--glass-border-dark);
+      border-color: transparent;
+      box-shadow: 0 8px 32px 10px rgba(124, 58, 237, 0.3);
+    }
+
+    .dark .gradient-text {
+      background: linear-gradient(135deg, hsl(280 85% 68%), hsl(190 95% 55%));
+      -webkit-background-clip: text;
+      background-clip: text;
+      animation: gradient-shift 6s ease infinite;
+      background-size: 200% 200%;
+    }
+
+    @keyframes gradient-shift {
+
+      0%,
+      100% {
+        background-position: 0% 50%;
+      }
+
+      50% {
+        background-position: 100% 50%;
+      }
+    }
+
+    .dark .calculate-btn {
+      background: linear-gradient(135deg, hsl(280 85% 68%), hsl(260 90% 58%));
+      box-shadow: 0 0 40px hsl(280 85% 68% / 0.4);
+    }
+
+    .dark .calculate-btn:hover {
+      box-shadow: 0 0 50px hsl(280 85% 68% / 0.6);
+    }
+
+    .dark input[type="number"],
+    .dark input[type="file"],
+    .dark select,
+    .dark textarea {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.15);
+      color: #f9fafb;
+    }
+
+    .dark input:focus,
+    .dark select:focus,
+    .dark textarea:focus {
+      box-shadow: 0 0 0 3px hsl(280 85% 68% / 0.4);
+      border-color: hsl(280 85% 68%) !important;
+    }
+  </style>
+</head>
+
+<body class="py-4 px-1 sm:p-8 bg-gray-50 dark:bg-gray-900">
+  <div class="cursor"></div>
+  <div class="cursor-glow"></div>
+  <div class="blob-wrapper fixed top-0 left-0 w-full h-full pointer-events-none z-[-1] overflow-hidden">
+    <div class="blob absolute top-[10%] left-[-10%] w-[30rem] h-[30rem] rounded-full filter blur-[140px] opacity-25"
+      style="background: linear-gradient(135deg, hsl(280 85% 68%), hsl(260 90% 58%)); animation: float 8s ease-in-out infinite;">
+    </div>
+    <div class="blob absolute top-[40%] right-[-10%] w-[35rem] h-[35rem] rounded-full filter blur-[140px] opacity-25"
+      style="background: linear-gradient(135deg, hsl(190 95% 55%), hsl(170 90% 60%)); animation: float 8s ease-in-out infinite 2s;">
+    </div>
+    <div class="blob absolute bottom-[10%] left-[30%] w-[28rem] h-[28rem] rounded-full filter blur-[140px] opacity-25"
+      style="background: linear-gradient(135deg, hsl(330 95% 68%), hsl(310 90% 58%)); animation: float 8s ease-in-out infinite 4s;">
+    </div>
+  </div>
+
+  <div id="sticky-message-bar" class="fixed top-4 left-1/2 -translate-x-1/2 z-40 w-full max-w-2xl px-4 hidden">
+    <div id="sticky-message-content"
+      class="p-3 rounded-lg text-center font-medium shadow-lg transition-all duration-300 transform -translate-y-20 opacity-0">
+    </div>
+  </div>
+
+  <div id="app" class="max-w-4xl mx-auto">
+    <header class="text-center mb-2" style="animation: fadeIn 0.6s ease-out;">
+      <h1 class="text-4xl font-bold tracking-tight gradient-text" style="animation: float 4s ease-in-out infinite;">
+        The Attendance Alchemist</h1>
+      <p class="text-gray-500 mt-2">Calculate max future absences to stay above a target percentage.</p>
+    </header>
+    <div class="flex justify-center mb-4">
+      <button id="theme-toggle" type="button"
+        class="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5">
+        <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"
+          xmlns="http://www.w3.org/2000/svg">
+          <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+        </svg>
+        <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"
+          xmlns="http://www.w3.org/2000/svg">
+          <path
+            d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.707.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 100 2h1z"
+            fill-rule="evenodd" clip-rule="evenodd"></path>
+        </svg>
+      </button>
+    </div>
+    <div class="card bg-white dark:glass py-6 px-3 sm:p-8 rounded-xl border border-gray-200"
+      style="animation: scaleIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);">
+      <!-- Instructions and Inputs -->
+      <div class="space-y-6">
+
+        <!-- <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Upload CSV or Excel File:</label>
+          <input type="file" id="file-upload" accept=".csv, .xlsx"
+            class="w-full p-2 border border-gray-300 rounded-lg bg-white cursor-pointer"
+            onchange="handleFileUpload(event)">
+          <p class="text-xs text-gray-500 mt-1">Accepted formats: .csv, .xlsx</p>
+        </div> -->
+
+        <!-- Dropzone for file upload -->
+        <div id="dropzone"
+          class="mt-4 flex justify-center rounded-lg border border-dashed border-gray-900/25 px-6 py-10 cursor-pointer hover:border-blue-500 hover:bg-blue-50 dark:border-gray-100/25 dark:hover:bg-blue-500/10">
+          <div class="text-center">
+            <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 24 24"
+              aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path>
+            </svg>
+            <div class="mt-4 flex text-sm leading-6 text-gray-600">
+              <label for="file-upload"
+                class="relative font-semibold text-blue-600 focus-within:outline-none focus-within:ring-2 focus-within:ring-blue-600 focus-within:ring-offset-2 hover:text-blue-500">
+                <span>Upload a file</span>
+                <input id="file-upload" name="file-upload" type="file" class="sr-only"
+                  onchange="handleFileUpload(event)">
+              </label>
+              <p class="pl-1 dark:text-gray-300">or drag and drop</p>
+            </div>
+            <p class="text-xs leading-5 text-gray-600 dark:text-gray-400">CSV or XLSX up to 10MB</p>
+          </div>
+        </div>
+
+
+
+        <!-- Target Percentage Input -->
+        <div>
+          <label for="target-percent" class="block text-sm font-medium text-gray-700 dark:text-white mb-2">Target
+            Attendance
+            Percentage
+            (e.g., 65):</label>
+          <input type="number" id="target-percent" value="65" min="1" max="100"
+            class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150"
+            oninput="calculateHours()">
+        </div>
+
+        <!-- Data Input Area -->
+        <div id="data-input-wrapper" class="hidden">
+
+          <div>
+            <label for="data-input" class="block text-sm font-medium text-gray-700 dark:text-white mb-2">Paste
+              Attendance
+              Data
+              Here:</label>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">Ensure your data includes columns for 'Present',
+              'OD', and
+              'Absent'.</p>
+
+
+            <div class="relative">
+              <textarea id="data-input"
+                class="w-full p-3 pr-10 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 resize-none transition duration-150"
+                placeholder="Paste your table data (tab-separated or space-separated) here..."></textarea>
+
+              <!-- Clear Button Inside Textarea -->
+              <button onclick="clearTextarea()" title="Clear Attendance Data"
+                class="absolute top-2 right-2 text-gray-500 hover:text-red-600 text-lg transition-transform duration-200 transform hover:-translate-y-1 focus:outline-none"
+                aria-label="Clear textarea">
+                🗑️
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-center gap-3 mt-2">
+          <button id="paste-btn"
+            class="tooltip-btn p-2 text-white text-xl rounded-lg shadow-md bg-gradient-to-r from-indigo-500 to-blue-400 hover:from-indigo-600 hover:to-blue-500 transition-transform duration-200 transform hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-blue-300"
+            data-tooltip="Paste from Clipboard">
+            📋
+          </button>
+
+          <button onclick="openSavesModal()"
+            class="tooltip-btn p-2 text-white text-xl rounded-lg shadow-md bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 transition-transform duration-200 transform hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+            data-tooltip="Manage Saves">
+            🗂️
+          </button>
+        </div>
+
+        <!-- Calculate Button (for clarity, though it auto-updates) -->
+        <button onclick="calculateHours()" class="calculate-btn w-full text-white font-semibold py-3 rounded-lg">
+          Calculate Max Missable Hours
+        </button>
+      </div>
+
+      <hr class="my-8 border-gray-200">
+
+      <!-- Results Section -->
+      <div id="results" class="space-y-4">
+        <div class="flex justify-between items-center border-b pb-2">
+          <h2 class="text-2xl font-semibold text-gray-800 dark:text-white">Results</h2>
+          <button id="toggle-details-btn" onclick="toggleAdvancedDetails()"
+            class="text-sm font-semibold text-blue-600 dark:text-gray-300 hover:text-blue-800 transition">
+            Show Details
+          </button>
+        </div>
+
+        <div id="summary-metrics" class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+          <div class="md:col-span-1 flex flex-col items-center justify-center">
+            <p class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Max Future Absences</p>
+            <div id="max-drop-container"
+              class="relative w-40 h-40 rounded-full flex items-center justify-center transition-all duration-300 shadow-lg">
+              <svg class="w-full h-full transform -rotate-90">
+                <circle class="text-gray-200 dark:text-gray-700" stroke-width="12" stroke="currentColor"
+                  fill="transparent" r="68" cx="80" cy="80" />
+                <circle id="max-drop-circle" class="text-blue-500" stroke-width="12" stroke-dasharray="427"
+                  stroke-dashoffset="427" stroke-linecap="round" stroke="currentColor" fill="transparent" r="68" cx="80"
+                  cy="80" style="transition: stroke-dashoffset 0.8s ease-out;"></circle>
+              </svg>
+              <div class="absolute text-center">
+                <span id="max-drop" class="text-6xl font-bold text-gray-800 dark:text-white">0</span>
+                <p id="max-drop-weeks" class="text-xs text-gray-500 dark:text-gray-400 font-medium h-4 mt-1"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="md:col-span-2 grid grid-cols-2 gap-4 text-center">
+            <div class="bg-gray-50 dark:bg-gray-800/50 py-2 px-4 rounded-lg">
+              <p class="text-sm text-gray-500 dark:text-gray-400">Total Attended</p>
+              <p id="total-attended" class="text-4xl font-bold text-black-600 dark:text-white">0</p>
+            </div>
+            <div class="bg-gray-50 dark:bg-gray-800/50 py-2 px-4 rounded-lg">
+              <p class="text-sm text-gray-500 dark:text-gray-400">Total Conducted</p>
+              <p id="total-conducted" class="text-4xl font-bold text-orange-600 dark:text-orange-400">0</p>
+            </div>
+            <div class="bg-gray-50 dark:bg-gray-800/50 p-4 rounded-lg col-span-2">
+              <p class="text-sm text-gray-500 dark:text-gray-400">Current Percentage</p>
+              <p id="current-percent" class="text-5xl font-bold text-gray-800 dark:text-gray-100">0.00%</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="message-box" class="mt-6 p-4 rounded-lg text-center font-medium transition duration-300 hidden"
+          role="alert"></div>
+
+        <div id="error-message"
+          class="mt-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg hidden transition duration-300 ease-in-out">
+        </div>
+
+        <div id="smart-advisor-container" class="mt-6 hidden">
+          <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-3 tracking-wide">
+            🤖 Smart Advisor
+          </h3>
+          <div id="advisor-recommendations" class="space-y-2">
+          </div>
+        </div>
+
+        <div id="trends-container" class="mt-6 hidden">
+          <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-3 tracking-wide">
+            🔍 Trend Analysis
+          </h3>
+          <div id="trends-results" class="space-y-2">
+          </div>
+        </div>
+
+        <!-- Progress Graph -->
+        <div class="pt-3 pb-10 px-0">
+          <label class="block text-sm font-medium text-gray-700 dark:text-white mb-2">Attendance Progress</label>
+          <div class="relative w-full bg-gray-200 rounded-full h-6 overflow-hidden">
+            <div id="attendance-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"
+              class="absolute top-0 left-0 h-6 bg-green-500 text-white text-xs text-center leading-6 transition-all duration-300"
+              style="width: 0%">0%</div>
+            <div class="absolute top-0 h-6 border-l-2 border-red-500" id="target-marker" style="left: 65%;">
+            </div>
+          </div>
+          <div class="flex justify-between text-xs text-gray-500 dark:text-white mt-1">
+            <span>0%</span>
+            <span>Target</span>
+            <span>100%</span>
+          </div>
+        </div>
+
+        <!-- SUBJECT -->
+        <div id="subject-breakdown-container" class="mt-10 hidden transition-all duration-500 ease-in-out">
+          <h3 class="text-2xl font-bold text-gray-800 dark:text-white mb-4 tracking-wide">
+            📊 Subject-wise Breakdown
+          </h3>
+
+          <div class="overflow-x-auto rounded-lg shadow-lg">
+            <table class="min-w-full text-sm text-gray-800 dark:text-gray-100 bg-white dark:bg-gray-800 rounded-lg">
+              <thead>
+                <tr
+                  class="bg-gradient-to-r from-blue-100 to-blue-200 dark:from-blue-800 dark:to-blue-700 text-gray-700 dark:text-white uppercase text-xs tracking-wider">
+                  <th class="px-6 py-4 text-left rounded-tl-lg">Subject Name</th>
+                  <th class="px-6 py-4 text-center">Attended</th>
+                  <th class="px-6 py-4 text-center">Conducted</th>
+                  <th class="px-6 py-4 text-center rounded-tr-lg">Percentage</th>
+                </tr>
+              </thead>
+              <tbody id="subject-breakdown-body" class="divide-y divide-gray-200 dark:divide-gray-700">
+                <!-- Rows will be injected here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+
+        <div id="subject-chart-container"
+          class="mt-8 py-6 px-2 bg-white dark:bg-gray-800 rounded-lg shadow-md border border-gray-200 dark:border-gray-700 hidden">
+          <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-4 ml-5">Attendance by Subject</h3>
+          <div class="relative h-80"> <canvas id="subjectBarChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Custom Attendance Planner -->
+        <div class="mt-6">
+          <label for="custom-attend" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            What If I attend this many future classes:
+          </label>
+          <input type="number" id="custom-attend" class="w-full p-2 border rounded-lg mb-3"
+            placeholder="Enter number of future classes to attend" min="0" oninput="calculateCustomMissable()">
+
+          <div id="custom-missable-result" class="text-gray-800 dark:text-gray-100 font-medium mt-2 hidden"></div>
+        </div>
+
+
+      </div>
+
+      <div id="what-if-container" class="mt-10 hidden">
+        <h2 class="text-xl font-semibold text-gray-800 dark:text-white">🧪 Advanced What-If Planner</h2>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1 mb-4">
+          Simulate the future! See how missing or attending specific classes will affect your percentages.
+        </p>
+        <div
+          class="card bg-white/50 dark:bg-gray-800/50 p-6 rounded-xl border border-gray-200/80 dark:border-gray-700/80 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+
+            <div>
+              <label for="what-if-subject"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Select Subject:</label>
+              <select id="what-if-subject"
+                class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white">
+                <option value="">-- Choose a subject --</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="what-if-action"
+                  class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Action:</label>
+                <select id="what-if-action"
+                  class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white">
+                  <option value="attend">Attend</option>
+                  <option value="miss">Miss</option>
+                </select>
+              </div>
+              <div>
+                <label for="what-if-classes"
+                  class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Classes:</label>
+                <input type="number" id="what-if-classes" class="w-full p-2 border rounded-lg" value="1" min="1">
+              </div>
+            </div>
+
+            <button onclick="runWhatIfSimulation()"
+              class="calculate-btn w-full text-white font-semibold py-2 rounded-lg h-10">
+              Simulate
+            </button>
+          </div>
+
+          <div id="what-if-result" class="mt-4 p-4 rounded-lg text-left font-medium transition duration-300 hidden"
+            role="alert">
+          </div>
+        </div>
+      </div>
+
+      <!-- Projection & Visuals Toggle -->
+      <div class="mt-10">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-semibold text-gray-800 dark:text-white">Projection & Planner</h2>
+          <button id="projection-tog" onclick="toggleProjection()"
+            class="text-sm text-blue-600 dark:text-gray-300 hover:underline">
+            Toggle View
+          </button>
+        </div>
+
+        <div id="projection-container" class="mt-4 hidden">
+          <div
+            class="card bg-white/50 dark:bg-gray-800/50 p-6 rounded-xl border border-gray-200/80 dark:border-gray-700/80 space-y-6">
+
+            <div>
+              <h3 class="font-bold text-lg mb-3 text-gray-700 dark:text-gray-200">🗓️ Set Your Timeline</h3>
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Project by:</label>
+                  <div class="flex gap-2 bg-gray-100 dark:bg-gray-900/50 p-1 rounded-full w-full max-w-xs shadow-inner">
+                    <input type="radio" name="projectionMode" value="weeks" id="proj-mode-weeks"
+                      class="hidden peer/weeks" checked onchange="updateDurationMode()" />
+                    <label for="proj-mode-weeks"
+                      class="flex-1 text-center peer-checked/weeks:bg-blue-600 peer-checked/weeks:text-white dark:text-gray-300 cursor-pointer px-3 py-1.5 text-sm rounded-full transition-colors duration-200">
+                      Weeks
+                    </label>
+                    <input type="radio" name="projectionMode" value="days" id="proj-mode-days" class="hidden peer/days"
+                      onchange="updateDurationMode()" />
+                    <label for="proj-mode-days"
+                      class="flex-1 text-center peer-checked/days:bg-blue-600 peer-checked/days:text-white dark:text-gray-300 cursor-pointer px-3 py-1.5 text-sm rounded-full transition-colors duration-200">
+                      Days
+                    </label>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label id="remaining-time-label"
+                      class="block text-sm font-medium text-gray-700 dark:text-white mb-1">Remaining
+                      Weeks</label>
+                    <input type="number" id="remaining-time" value="5" class="w-full p-2 border rounded-lg"
+                      oninput="calculateHours()" min="1">
+                  </div>
+                  <div id="classes-per-week-container">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-white mb-1">Avg. Classes per
+                      Week</label>
+                    <input type="number" id="classes-per-week" value="30" class="w-full p-2 border rounded-lg"
+                      oninput="calculateHours()" min="1">
+                  </div>
+                  <div id="days-per-week-container" class="hidden">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-white mb-1">Class Days per
+                      Week</label>
+                    <select id="days-per-week"
+                      class="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-white"
+                      onchange="calculateHours()">
+                      <option value="6">6 days</option>
+                      <option value="5">5 days</option>
+                      <option value="4">4 days</option>
+                      <option value="3">3 days</option>
+                      <option value="2">2 days</option>
+                      <option value="1">1 day</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <hr class="border-gray-300 dark:border-gray-600/50">
+
+            <div id="projection-output" class="hidden">
+              <h3 class="font-bold text-lg mb-4 text-gray-700 dark:text-gray-200">📈 Your Projection</h3>
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-center">
+                <div class="bg-gray-100 dark:bg-gray-900/50 p-4 rounded-lg">
+                  <p class="text-sm text-gray-500 dark:text-gray-400">Remaining Classes</p>
+                  <p id="total-remaining-classes" class="text-3xl font-bold text-blue-600 dark:text-blue-400">0</p>
+                </div>
+                <div class="bg-gray-100 dark:bg-gray-900/50 p-4 rounded-lg">
+                  <p class="text-sm text-gray-500 dark:text-gray-400">Must Attend</p>
+                  <p id="required-attendance" class="text-3xl font-bold text-green-600 dark:text-green-400">0</p>
+                </div>
+                <div class="bg-gray-100 dark:bg-gray-900/50 p-4 rounded-lg">
+                  <p class="text-sm text-gray-500 dark:text-gray-400">Can Skip</p>
+                  <p id="allowed-skips" class="text-3xl font-bold text-yellow-600 dark:text-yellow-400">0</p>
+                </div>
+                <div class="bg-gray-100 dark:bg-gray-900/50 p-4 rounded-lg col-span-2 lg:col-span-1">
+                  <p class="text-sm text-gray-500 dark:text-gray-400">Final %</p>
+                  <p id="projected-percent" class="text-3xl font-bold">0.00%</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+          <div class="mt-10">
+            <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-100">🏖️ Holiday & Leave Planner</h2>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1 mb-4">
+              Plan for upcoming leaves by simulating classes attended beforehand and calculating the impact.
+            </p>
+            <div
+              class="card bg-white/50 dark:bg-gray-800/50 p-6 rounded-xl border border-gray-200/80 dark:border-gray-700/80 space-y-4">
+
+              <div>
+                <label for="attend-before-leave"
+                  class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Classes to Attend <span class="font-bold">Before</span> Leave?
+                </label>
+                <input type="number" id="attend-before-leave" class="w-full p-2 border rounded-lg"
+                  placeholder="Enter 0 if leaving immediately" min="0" value="0">
+              </div>
+
+              <hr class="border-gray-200 dark:border-gray-600">
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">How do you want to
+                  measure
+                  your leave?</label>
+                <div class="flex gap-2 bg-gray-100 dark:bg-gray-900/50 p-1 rounded-full w-full max-w-xs shadow-inner">
+                  <input type="radio" name="holidayInputMode" value="days" id="mode-days" class="hidden peer/days"
+                    checked />
+                  <label for="mode-days"
+                    class="flex-1 text-center peer-checked/days:bg-blue-600 peer-checked/days:text-white dark:text-gray-300 cursor-pointer px-3 py-1.5 text-sm rounded-full transition-colors duration-200">
+                    By Days
+                  </label>
+
+                  <input type="radio" name="holidayInputMode" value="classes" id="mode-classes"
+                    class="hidden peer/classes" />
+                  <label for="mode-classes"
+                    class="flex-1 text-center peer-checked/classes:bg-blue-600 peer-checked/classes:text-white dark:text-gray-300 cursor-pointer px-3 py-1.5 text-sm rounded-full transition-colors duration-200">
+                    By Classes
+                  </label>
+                </div>
+              </div>
+
+              <div id="holiday-input-days" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="holiday-days" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    How many days of leave?
+                  </label>
+                  <input type="number" id="holiday-days" class="w-full p-2 border rounded-lg" placeholder="e.g., 5"
+                    min="1">
+                </div>
+                <div>
+                  <label for="classes-per-holiday-day"
+                    class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    Avg. Classes per Day
+                  </label>
+                  <input type="number" id="classes-per-holiday-day" class="w-full p-2 border rounded-lg"
+                    placeholder="e.g., 4" min="1">
+                </div>
+              </div>
+
+              <div id="holiday-input-classes" class="hidden">
+                <label for="total-missed-classes"
+                  class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Total Classes to Miss
+                </label>
+                <input type="number" id="total-missed-classes" class="w-full p-2 border rounded-lg"
+                  placeholder="e.g., 20" min="1">
+              </div>
+
+              <button onclick="calculateHolidayImpact()"
+                class="calculate-btn w-full text-white font-semibold py-3 rounded-lg">
+                Analyze Holiday Impact
+              </button>
+
+              <div id="holiday-impact-result"
+                class="mt-4 p-4 rounded-lg text-align-left font-medium transition duration-300 hidden" role="alert">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <hr class="py-5 mt-6 w-[45dvw] mx-auto">
+
+      <div class="mt-6">
+        <label class="block font-semibold mb-2 dark:text-gray-400">What would you like on arrival?</label>
+        <div class="flex justify-between bg-gray-100 dark:bg-gray-700 p-1 rounded-full w-full max-w-full shadow-inner">
+
+          <input type="radio" name="loadOption" value="resume" id="resume" class="hidden peer/resume" />
+          <label for="resume"
+            class="peer-checked/resume:bg-blue-600 peer-checked/resume:text-white dark:text-gray-400 cursor-pointer px-4 py-2 text-sm rounded-full transition-colors duration-200">
+            Resume Last Save
+          </label>
+
+          <input type="radio" name="loadOption" value="clipboard" id="clipboard" class="hidden peer/clipboard" />
+          <label for="clipboard"
+            class="peer-checked/clipboard:bg-blue-600 peer-checked/clipboard:text-white dark:text-gray-400 cursor-pointer px-4 py-2 text-sm rounded-full transition-colors duration-200">
+            Paste from Clipboard
+          </label>
+
+          <input type="radio" name="loadOption" value="none" id="none" class="hidden peer/none" />
+          <label for="none"
+            class="peer-checked/none:bg-blue-600 peer-checked/none:text-white dark:text-gray-400 cursor-pointer px-4 py-2 text-sm rounded-full transition-colors duration-200">
+            Do Nothing
+          </label>
+
+        </div>
+      </div>
+
+
+      <div class="mt-6 flex items-center justify-between">
+        <label for="show-overlay-toggle" class="text-sm font-medium text-gray-700 dark:text-gray-300">
+          Show attendance alert popup?
+        </label>
+
+        <input type="checkbox" id="show-overlay-toggle" class="toggle-checkbox hidden" />
+        <label for="show-overlay-toggle"
+          class="toggle-label relative inline-block w-12 h-6 bg-gray-300 rounded-full cursor-pointer transition">
+          <span
+            class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full shadow-md transform transition-transform"></span>
+        </label>
+      </div>
+
+      <div id="overall-chart-container"
+        class="mt-8 p-6 bg-white dark:bg-gray-800 rounded-lg shadow-md border border-gray-200 dark:border-gray-700 hidden">
+        <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-4">Overall Attendance Breakdown</h3>
+        <div class="relative h-64 w-64 mx-auto"> <canvas id="overallDonutChart"></canvas>
+        </div>
+      </div>
+
+
+    </div>
+    <div class="related-articles reveal">
+      <h3 class="section-title">Go Deeper into the Alchemy</h3>
+      <div class="articles-grid">
+        <a href="./attendance-drop-calculator/polymorphs.html" class="article-card">
+          <div class="article-card-content">
+            <span class="article-category">Code & Craft</span>
+            <h4>How Different Styles of the Same Calculator Function Can Look</h4>
+            <p>Explore three versions of the core attendance logic in JavaScript, from a simple function to a robust,
+              object-oriented approach. See how code evolves for clarity and power.</p>
+            <span class="read-more">Read Article <span class="arrow">&rarr;</span></span>
+          </div>
+        </a>
+        <a href="./attendance-drop-calculator/psychology-of-skipping.html" class="article-card">
+          <div class="article-card-content">
+            <span class="article-category">Strategy</span>
+            <h4>The Psychology of 'Just One More Skip'</h4>
+            <p>Learn how to manage your attendance buffer like a resource and avoid the common pitfalls that lead to
+              last-minute panic.</p>
+            <span class="read-more">Read Article <span class="arrow">&rarr;</span></span>
+          </div>
+        </a>
+        <a href="./attendance-drop-calculator/understanding-policies.html" class="article-card">
+          <div class="article-card-content">
+            <span class="article-category">Productivity</span>
+            <h4>Is 75% the Magic Number? Understanding Attendance Policies</h4>
+            <p>A breakdown of why attendance policies exist and how to navigate them successfully throughout your
+              academic career.</p>
+            <span class="read-more">Read Article <span class="arrow">&rarr;</span></span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Max Drop Overlay -->
+  <div id="max-drop-overlay"
+    class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end justify-center hidden">
+    <div id="max-drop-card"
+      class="w-full max-w-lg bg-white dark:bg-black rounded-t-3xl shadow-xl transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] translate-y-full border-t-2 border-gray-200 dark:border-gray-700">
+      <div class="w-16 h-1.5 bg-gray-300 dark:bg-gray-600 rounded-full mx-auto mt-3"></div>
+      <div class="text-center p-6">
+        <div id="lottie-container" class="w-28 h-28 mx-auto mb-2"></div>
+        <h2 class="text-3xl font-bold mb-2" id="max-drop-message">Calculating...</h2>
+        <p class="text-gray-600 dark:text-gray-400 text-lg mt-2" id="max-drop-details">Please wait...</p>
+        <button onclick="dismissMaxDropOverlay()"
+          class="mt-8 bg-blue-600 text-white font-semibold px-8 py-3 rounded-full shadow-lg hover:bg-blue-700 hover:scale-105 active:scale-95 transition-all duration-200">
+          Got it!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <button id="toggle-sticky-message-fab"
+    class="hidden fixed bottom-2 right-3 sm:bottom-5 sm:right-5 z-40 w-14 h-14 bg-blue-600 text-white rounded-full shadow-lg flex items-center justify-center transition-all duration-300 transform hover:scale-110 active:scale-95">
+
+    <svg id="fab-icon-show" xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24"
+      stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 12.5C8 16.5, 16 16.5, 19 12.5" />
+      <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 15 L 7 17" />
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 15.5 L 12 17.5" />
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15.5 15 L 17 17" />
+    </svg>
+
+    <svg id="fab-icon-hide" xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 hidden" fill="none" viewBox="0 0 24 24"
+      stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round"
+        d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+    </svg>
+
+  </button>
+
+  <div id="path-modal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center hidden">
+    <div id="path-modal-card"
+      class="w-full max-w-lg bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 m-4 transform transition-all opacity-0 scale-95">
+      <div class="flex justify-between items-center">
+        <h2 class="text-2xl font-bold text-gray-800 dark:text-white">🗺️ Your Path to Target</h2>
+        <button onclick="closePathModal()"
+          class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">&times;</button>
+      </div>
+      <div id="path-results" class="mt-4 space-y-4">
+      </div>
+    </div>
+  </div>
+
+  <div id="saves-modal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center hidden">
+    <div id="saves-modal-card"
+      class="w-full max-w-lg bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 m-4 transform transition-all opacity-0 scale-95">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-2xl font-bold text-gray-800 dark:text-white">🗂️ Manage Saves</h2>
+        <button onclick="closeSavesModal()"
+          class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 text-2xl">&times;</button>
+      </div>
+      <div id="saves-list" class="space-y-3">
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"
+    class="fixed top-5 right-5 z-50 hidden items-center gap-2 rounded-lg bg-black px-4 py-2 text-white shadow-md transition-opacity duration-300">
+    ✅ Progress restored automatically.
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/shepherd.js@10.0.1/dist/js/shepherd.min.js"></script>
+  <script>
+
+    const cursor = document.querySelector('.cursor');
+    const cursorGlow = document.querySelector('.cursor-glow');
+
+    document.addEventListener('mousemove', (e) => {
+      // This instantly moves the custom cursor to the real pointer's location
+      if (cursor) {
+        cursor.style.left = e.clientX + 'px';
+        cursor.style.top = e.clientY + 'px';
+      }
+      if (cursorGlow) {
+        cursorGlow.style.left = e.clientX + 'px';
+        cursorGlow.style.top = e.clientY + 'px';
+      }
+    });
+
+    document.querySelectorAll('button, a, input, select, [data-tooltip]').forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.classList.add('active'));
+      el.addEventListener('mouseleave', () => cursor.classList.remove('active'));
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const tour = new Shepherd.Tour({
+        useModalOverlay: true, // This darkens the background
+        defaultStepOptions: {
+          classes: 'shadow-md bg-white dark:bg-gray-800',
+          scrollTo: { behavior: 'smooth', block: 'center' }
+        }
+      });
+
+      // Define the steps of your tour
+      tour.addStep({
+        id: 'step-1-data',
+        text: "Welcome to Attendance Calc (by Thingdom)! You can start by droping your attendance report here. You can drop the csv or xlsx file. OR",
+        attachTo: { element: '#dropzone', on: 'bottom' },
+        buttons: [
+          {
+            text: 'Next',
+            action: tour.next
+          }
+        ]
+      });
+
+      tour.addStep({
+        id: 'step-2-paste',
+        text: 'Clicking here you can paste your attendance data here(raw logs or aggregated data).',
+        attachTo: { element: '#paste-btn', on: 'bottom' },
+        buttons: [
+          { text: 'Back', secondary: true, action: tour.back },
+          { text: 'Next', action: tour.next }
+        ]
+      });
+
+      tour.addStep({
+        id: 'step-3-target',
+        text: 'Set your required attendance percentage here. The default is 65%.',
+        attachTo: { element: '#target-percent', on: 'bottom' },
+        buttons: [
+          { text: 'Back', secondary: true, action: tour.back },
+          { text: 'Next', action: tour.next }
+        ]
+      });
+
+      tour.addStep({
+        id: 'step-4-results',
+        text: 'Your results will appear here instantly, showing your current % and how many classes you can afford to miss.',
+        attachTo: { element: '#summary-metrics', on: 'bottom' },
+        buttons: [
+          { text: 'Back', secondary: true, action: tour.back },
+          { text: 'Next', action: tour.next }
+        ]
+      });
+
+      tour.addStep({
+        id: 'step-5-details',
+        text: 'Click here to see a detailed, subject-by-subject breakdown of your attendance.',
+        attachTo: { element: '#toggle-details-btn', on: 'top' },
+        buttons: [
+          { text: 'Back', secondary: true, action: tour.back },
+          { text: 'Next', action: tour.next }
+        ]
+      });
+
+      tour.addStep({
+        id: 'step-6-projection',
+        text: 'Finally, explore the "Future Projection" tool to plan for the rest of your semester!',
+        attachTo: { element: '#projection-tog', on: 'top' },
+        buttons: [
+          { text: 'Back', secondary: true, action: tour.back },
+          { text: 'Done!', action: tour.complete }
+        ]
+      });
+
+      tour.addStep({
+        id: 'step-7-onarrival',
+        text: "On arrival what would like to happen automatically (eg. paste will paste what have copied automatically so that you don't have to click on paste button everytime).",
+        attachTo: { element: '#clipboard', on: 'top' },
+        buttons: [
+          { text: 'Back', secondary: true, action: tour.back },
+          { text: 'Next', action: tour.next }
+        ]
+      });
+
+      tour.addStep({
+        id: 'step-8-quickpopup',
+        text: "Here you can disable this if you don't wanna see the popup ever.",
+        attachTo: { element: '#show-overlay-toggle', on: 'top' },
+        buttons: [
+          { text: 'Back', secondary: true, action: tour.back },
+          { text: 'Next', action: tour.next }
+        ]
+      });
+
+      // --- Logic to only show the tour once ---
+      function startTour() {
+        // If the tour is completed, don't start it.
+        if (localStorage.getItem('attendanceAppTourCompleted')) {
+          return;
+        }
+        tour.start();
+      }
+
+      // When the tour is finished, mark it as completed
+      tour.on('complete', () => {
+        localStorage.setItem('attendanceAppTourCompleted', 'true');
+      });
+
+      // If the user cancels, also mark it as completed so it doesn't reappear
+      tour.on('cancel', () => {
+        localStorage.setItem('attendanceAppTourCompleted', 'true');
+      });
+
+      // Start the tour
+      startTour();
+
+      // (Optional) Add a button somewhere to let users restart the tour
+      const helpButton = document.getElementById('restart-tour-btn'); // You would need to create this button
+      if (helpButton) {
+        helpButton.addEventListener('click', () => {
+          localStorage.removeItem('attendanceAppTourCompleted'); // Clear the flag
+          tour.start();
+        });
+      }
+    });
+
+    // GENIE MESS
+    let isStickyManuallyHidden = false;
+    let stickyTimeout = null;
+
+    // Helper function to show the sticky bar
+    function showStickyBar(sourceElement) {
+      const stickyBar = document.getElementById('sticky-message-bar');
+      const stickyContent = document.getElementById('sticky-message-content');
+
+      // Copy content and styling
+      stickyContent.innerHTML = sourceElement.innerHTML;
+      stickyContent.className = sourceElement.className;
+      stickyContent.classList.remove('hidden', 'mt-6', 'mt-4');
+
+      // Animate into view
+      stickyBar.classList.remove('hidden', 'genie-hide');
+      setTimeout(() => {
+        stickyContent.classList.remove('-translate-y-20', 'opacity-0');
+      }, 10);
+    }
+
+    // Helper function to hide the sticky bar
+    function hideStickyBar() {
+      const stickyBar = document.getElementById('sticky-message-bar');
+      const stickyContent = document.getElementById('sticky-message-content');
+      stickyContent.classList.add('-translate-y-20', 'opacity-0');
+      // Use a timeout to hide the element after the animation, preventing flicker
+      if (stickyTimeout) clearTimeout(stickyTimeout);
+      stickyTimeout = setTimeout(() => {
+        stickyBar.classList.add('hidden');
+      }, 300);
+    }
+
+    // Main function to check the state and update UI
+    function checkStickyState() {
+      const messageBox = document.getElementById('message-box');
+      const errorBox = document.getElementById('error-message');
+      const fab = document.getElementById('toggle-sticky-message-fab');
+
+      const activeMessage = !messageBox.classList.contains('hidden') ? messageBox :
+        !errorBox.classList.contains('hidden') ? errorBox : null;
+
+      if (!activeMessage) {
+        hideStickyBar();
+        fab.classList.add('hidden');
+        return;
+      }
+
+      const rect = activeMessage.getBoundingClientRect();
+      // const isInViewport = rect.top >= 0 && rect.bottom <= (window.innerHeight || document.documentElement.clientHeight);
+
+      // if (isInViewport) {
+      //   hideStickyBar();
+      //   fab.classList.add('hidden');
+      // } else {
+      //   fab.classList.remove('hidden');
+      //   if (isStickyManuallyHidden) {
+      //     document.getElementById('sticky-message-bar').classList.add('genie-hide');
+      //     hideStickyBar();
+      //   } else {
+      //     showStickyBar(activeMessage);
+      //   }
+      const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+
+      // --- LOGIC CHANGE IS HERE ---
+      // Calculate how much of the element is vertically visible in pixels.
+      const visibleHeight = Math.max(0, Math.min(rect.bottom, viewportHeight) - Math.max(rect.top, 0));
+
+      // Check if that visible height is at least 10% of the element's total height.
+      const isSufficientlyInViewport = (visibleHeight / rect.height) >= 0.35;
+      // --- END OF LOGIC CHANGE ---
+
+      if (isSufficientlyInViewport) {
+        // If it's sufficiently in view, hide the sticky bar and the FAB.
+        hideStickyBar();
+        fab.classList.add('hidden');
+      } else {
+        // If it's mostly out of view, show the FAB.
+        fab.classList.remove('hidden');
+        // And show/hide the sticky bar based on the manual toggle.
+        if (isStickyManuallyHidden) {
+          document.getElementById('sticky-message-bar').classList.add('genie-hide');
+          hideStickyBar();
+        } else {
+          showStickyBar(activeMessage);
+        }
+      }
+    }
+
+    // Listen for clicks on the new Floating Action Button
+    document.getElementById('toggle-sticky-message-fab').addEventListener('click', () => {
+      isStickyManuallyHidden = !isStickyManuallyHidden;
+      const fab = document.getElementById('toggle-sticky-message-fab');
+      fab.classList.toggle('active', isStickyManuallyHidden);
+      document.getElementById('fab-icon-show').classList.toggle('hidden', !isStickyManuallyHidden);
+      document.getElementById('fab-icon-hide').classList.toggle('hidden', isStickyManuallyHidden);
+      checkStickyState(); // Re-evaluate the state immediately
+    });
+
+    // Throttle scroll events for better performance
+    let scrollTimeout;
+    window.addEventListener('scroll', () => {
+      if (scrollTimeout) return;
+      scrollTimeout = setTimeout(() => {
+        checkStickyState();
+        scrollTimeout = null;
+      }, 150);
+    });
+  </script>
+
+  <script>
+    let lottieAnimation;
+    let currentSubjectStats = {}; // Globally store the latest calculation results
+
+    document.getElementById('data-input').addEventListener('input', calculateHours);
+
+    // --- MASTER PARSING ENGINE ---
+
+    /**
+     * Intelligently detects the data format and calls the appropriate parser.
+     * @param {string} textData - The raw text from the textarea.
+     * @returns {object|null} A subjectStats object or null if parsing fails.
+     */
+    function parseData(textData) {
+      const lines = textData.split('\n').map(line => line.trim()).filter(line => line);
+      if (lines.length < 2) return null;
+
+      const headerLine = lines.find(line => line.toLowerCase().includes('subject')) || '';
+
+      // Detection Logic: Raw logs have "date" and "marked". Aggregated logs have "present" and "absent".
+      const isRawLog = headerLine.toLowerCase().includes('date') && headerLine.toLowerCase().includes('marked');
+      const isAggregated = headerLine.toLowerCase().includes('present') && headerLine.toLowerCase().includes('absent');
+
+      if (isRawLog) {
+        showToast("🔬 Raw log data detected. Done advanced analysis!");
+        return parseRawLogData(lines);
+      } else if (isAggregated) {
+        showToast("📊 Aggregated report analysis.");
+        return parseAggregatedData(lines);
+      } else {
+        // Fallback for edge cases or slightly different headers
+        const hasAnyHeader = lines.some(line => line.toLowerCase().includes('subject'));
+        if (hasAnyHeader) {
+          return parseAggregatedData(lines); // Attempt to parse as aggregated
+        }
+        showError("Could not determine data format. Ensure headers like 'Subject', 'Date', 'Marked' OR 'Present', 'Absent' are present.");
+        return null;
+      }
+    }
+
+    /**
+     * Finds the index of a header column with improved accuracy.
+     * @param {string[]} headers - An array of header names.
+     * @param {string[]} primaryTerms - Exact terms to look for (e.g., ["subject"]).
+     * @param {string[]} secondaryTerms - Partial terms to look for (e.g., ["sub"]).
+     * @param {string[]} exclusionTerms - Terms to exclude from matches (e.g., ["code"]).
+     * @returns {number} The index of the best-matching header, or -1.
+     */
+    function findHeaderIndex(headers, primaryTerms, secondaryTerms = [], exclusionTerms = []) {
+      // 1. Try for an exact, case-insensitive primary match
+      for (const term of primaryTerms) {
+        const exactIndex = headers.findIndex(h => h.toLowerCase() === term);
+        if (exactIndex > -1) return exactIndex;
+      }
+      // 2. Try for a partial match that doesn't contain exclusion terms
+      const potentialMatches = [];
+      for (let i = 0; i < headers.length; i++) {
+        const header = headers[i].toLowerCase();
+        const hasSecondary = secondaryTerms.some(term => header.includes(term));
+        const hasExclusion = exclusionTerms.some(term => header.includes(term));
+        if (hasSecondary && !hasExclusion) {
+          potentialMatches.push(i);
+        }
+      }
+      if (potentialMatches.length > 0) return potentialMatches[0];
+
+      return -1; // No match found
+    }
+
+    /**
+     * Parses raw attendance logs (with dates and marked status).
+     * @param {string[]} lines - All lines from the text data.
+     * @returns {object|null} The subjectStats object with detailed absence info.
+     */
+    function parseRawLogData(lines) {
+      const headerRowIndex = lines.findIndex(line => line.toLowerCase().includes('date') && line.toLowerCase().includes('marked'));
+      if (headerRowIndex === -1) return null;
+
+      const headers = lines[headerRowIndex].split(/\t| {2,}|,/).map(h => h.trim().replace(/"/g, ''));
+
+      const subjectIndex = findHeaderIndex(headers, ['subject'], ['subject'], ['code']);
+      const dateIndex = findHeaderIndex(headers, ['date'], ['date']);
+      const hoursIndex = findHeaderIndex(headers, ['number of hours', 'hours'], ['hour']);
+      const markedIndex = findHeaderIndex(headers, ['marked'], ['marked']);
+
+      if ([subjectIndex, dateIndex, hoursIndex, markedIndex].includes(-1)) {
+        showError("Could not find required columns in raw log: 'Subject', 'Date', 'Number of Hours', 'Marked'.");
+        return null;
+      }
+
+      const subjectStats = {};
+      const dataLines = lines.slice(headerRowIndex + 1);
+
+      dataLines.forEach(line => {
+        const values = line.split(/\t| {2,}|,/).map(v => v.trim().replace(/"/g, ''));
+        if (values.length < Math.max(subjectIndex, dateIndex, hoursIndex, markedIndex)) return;
+
+        const subject = values[subjectIndex];
+        if (!subject) return;
+
+        if (!subjectStats[subject]) {
+          subjectStats[subject] = { attended: 0, conducted: 0, present: 0, od: 0, absent: 0, absences: [] };
+        }
+
+        const hours = parseFloat(values[hoursIndex]) || 0;
+        const marked = values[markedIndex]?.toUpperCase() || 'N/A';
+        const dateString = values[dateIndex]?.split(' ')[0];
+
+        subjectStats[subject].conducted += hours;
+
+        if (marked === 'P') {
+          subjectStats[subject].present += hours;
+          subjectStats[subject].attended += hours;
+        } else if (marked === 'OD') {
+          subjectStats[subject].od += hours;
+          subjectStats[subject].attended += hours;
+        } else if (marked === 'A') {
+          subjectStats[subject].absent += hours;
+          const absenceDate = new Date(dateString);
+          if (!isNaN(absenceDate.getTime())) {
+            subjectStats[subject].absences.push({ date: absenceDate, hours });
+          }
+        }
+      });
+      return subjectStats;
+    }
+
+    /**
+     * Parses aggregated attendance reports (with Present, OD, Absent columns).
+     * @param {string[]} lines - All lines from the text data.
+     * @returns {object|null} The subjectStats object.
+     */
+    function parseAggregatedData(lines) {
+      const headerRowIndex = lines.findIndex(line => line.toLowerCase().includes('subject') && line.toLowerCase().includes('present'));
+      if (headerRowIndex === -1) return null;
+
+      const headers = lines[headerRowIndex].split(/\t| {2,}|,/).map(h => h.trim().replace(/"/g, ''));
+
+      const subjectIndex = findHeaderIndex(headers, ['subject'], ['subject'], ['code']);
+      const presentIndex = findHeaderIndex(headers, ['present'], ['present']);
+      const odIndex = findHeaderIndex(headers, ['od'], ['od']);
+      const absentIndex = findHeaderIndex(headers, ['absent'], ['absent']);
+
+      if ([subjectIndex, presentIndex, odIndex, absentIndex].includes(-1)) {
+        showError("Could not find required columns in aggregated report: 'Subject', 'Present', 'OD', 'Absent'.");
+        return null;
+      }
+
+      const subjectStats = {};
+      const dataLines = lines.slice(headerRowIndex + 1);
+
+      dataLines.forEach(line => {
+        const values = line.split(/\t| {2,}|,/).map(v => v.trim().replace(/"/g, ''));
+        if (values.length < Math.max(subjectIndex, presentIndex, odIndex, absentIndex)) return;
+
+        const subject = values[subjectIndex];
+        if (!subject) return;
+
+        if (!subjectStats[subject]) {
+          subjectStats[subject] = { attended: 0, conducted: 0, present: 0, od: 0, absent: 0, absences: [] };
+        }
+
+        const presentVal = parseFloat(values[presentIndex]) || 0;
+        const odVal = parseFloat(values[odIndex]) || 0;
+        const absentVal = parseFloat(values[absentIndex]) || 0;
+
+        subjectStats[subject].present += presentVal;
+        subjectStats[subject].od += odVal;
+        subjectStats[subject].absent += absentVal;
+        subjectStats[subject].attended += (presentVal + odVal);
+        subjectStats[subject].conducted += (presentVal + odVal + absentVal);
+      });
+      return subjectStats;
+    }
+
+    // REPLACE your existing calculateHours function with this complete version
+
+    function calculateHours() {
+      const dataInput = document.getElementById('data-input').value.trim();
+      const errorElement = document.getElementById('error-message');
+      const resultElements = {
+        attended: document.getElementById('total-attended'),
+        conducted: document.getElementById('total-conducted'),
+        current: document.getElementById('current-percent'),
+        drop: document.getElementById('max-drop')
+      };
+
+      // --- UI Reset ---
+      document.getElementById('message-box').classList.add('hidden');
+      errorElement.classList.add('hidden');
+      document.getElementById('trends-container').classList.add('hidden');
+      if (window.overallDonutChartInstance) window.overallDonutChartInstance.destroy();
+      if (window.subjectBarChartInstance) window.subjectBarChartInstance.destroy();
+      setTimeout(checkStickyState, 0);
+
+      if (!dataInput) {
+        showError('Please provide attendance data to begin the calculation.');
+        resultElements.attended.textContent = '0';
+        resultElements.conducted.textContent = '0';
+        resultElements.drop.textContent = '0';
+        resultElements.current.textContent = '0.00%';
+        return;
+      }
+
+      // --- Core Logic Call ---
+      const subjectStats = parseData(dataInput);
+
+      if (!subjectStats || Object.keys(subjectStats).length === 0) {
+        showError(errorElement.textContent || 'Could not parse the provided data. Please check the format.');
+        return;
+      }
+
+      currentSubjectStats = subjectStats;
+
+      let totalAttended = 0, totalConducted = 0, totalPresent = 0, totalOD = 0, totalAbsent = 0;
+      for (const subject in subjectStats) {
+        totalAttended += subjectStats[subject].attended;
+        totalConducted += subjectStats[subject].conducted;
+        totalPresent += subjectStats[subject].present;
+        totalOD += subjectStats[subject].od;
+        totalAbsent += subjectStats[subject].absent;
+      }
+
+      if (totalConducted === 0) {
+        showError('No valid attendance hours could be calculated from the data.');
+        return;
+      }
+
+      const targetPercentInput = document.getElementById('target-percent').value;
+      const targetPercentage = parseFloat(targetPercentInput) / 100;
+
+      // --- All UI Updates, Calculations, and Function Calls ---
+
+      displaySubjectBreakdown(subjectStats, targetPercentage * 100);
+      drawOverallDonutChart(totalPresent, totalOD, totalAbsent);
+      drawSubjectBarChart(subjectStats, targetPercentage * 100);
+      populateWhatIfSubjects(subjectStats);
+      analyzeTrends(subjectStats);
+
+      const numerator = totalAttended - (targetPercentage * totalConducted);
+      let maxDrop = Math.floor(numerator / targetPercentage);
+      let requiredClasses = 0;
+
+      if (maxDrop < 0) {
+        maxDrop = 0;
+        requiredClasses = Math.ceil((targetPercentage * totalConducted - totalAttended) / (1 - targetPercentage));
+        const newAttended = totalAttended + requiredClasses;
+        const newConducted = totalConducted + requiredClasses;
+        const afterPercentage = (newAttended / newConducted) * 100;
+        showMessage('error', `👉 You must attend at least <strong>${requiredClasses}</strong> more classes consecutively to reach <strong>${afterPercentage.toFixed(2)}%</strong> attendance.`);
+      } else {
+        const newTotalConducted = totalConducted + maxDrop;
+        const resultingPercent = (newTotalConducted > 0) ? (totalAttended / newTotalConducted) * 100 : 0;
+        showMessage('success', `You're on track! You can miss <strong>${maxDrop}</strong> more hours and your attendance will still be <strong>${resultingPercent.toFixed(2)}%</strong>.`);
+      }
+
+      if (!isNaN(maxDrop)) {
+        showMaxDropOverlay(maxDrop, requiredClasses);
+      }
+
+      const currentPercentage = (totalAttended / totalConducted) * 100;
+      animateValue(resultElements.attended, parseInt(resultElements.attended.textContent) || 0, totalAttended, 800);
+      animateValue(resultElements.conducted, parseInt(resultElements.conducted.textContent) || 0, totalConducted, 800);
+      animateValue(resultElements.drop, parseInt(resultElements.drop.textContent) || 0, maxDrop, 800);
+      resultElements.current.textContent = `${currentPercentage.toFixed(2)}%`;
+
+      const currentOverallPercentage = (totalAttended / totalConducted) * 100;
+      const targetPercentValueSA = parseFloat(document.getElementById('target-percent').value);
+      generateSmartAdvice(subjectStats, targetPercentValueSA, currentOverallPercentage);
+
+      // ===================================================================
+      // ALL MISSING UI UPDATE LOGIC IS NOW RESTORED BELOW THIS LINE
+      // ===================================================================
+
+      const circle = document.getElementById('max-drop-circle');
+      const dropContainer = document.getElementById('max-drop-container');
+      const maxDropWeeksEl = document.getElementById('max-drop-weeks');
+      const circumference = 427;
+
+      if (maxDrop <= 0) {
+        circle.style.strokeDashoffset = circumference;
+      } else {
+        const progress = Math.min(maxDrop / 25, 1);
+        const offset = circumference - progress * circumference;
+        if (circle) circle.style.strokeDashoffset = offset;
+      }
+
+      const classesPWeek = parseInt(document.getElementById('classes-per-week')?.value) || 0;
+      if (classesPWeek > 0 && maxDrop > 0) {
+        const weeksApproximation = maxDrop / classesPWeek;
+        maxDropWeeksEl.textContent = `~ ${weeksApproximation.toFixed(1)} weeks`;
+      } else {
+        maxDropWeeksEl.textContent = '';
+      }
+
+      if (dropContainer) {
+        dropContainer.className = 'relative w-40 h-40 rounded-full flex items-center justify-center transition-all duration-300 shadow-lg';
+        circle.classList.remove('text-green-500', 'text-yellow-500', 'text-red-500');
+        const currentPercentEl = resultElements.current;
+
+        currentPercentEl.classList.remove('text-gray-800', 'dark:text-gray-100', 'text-green-500', 'text-red-600');
+        currentPercentEl.classList.add(currentPercentage >= targetPercentage * 100 ? 'text-green-500' : 'text-red-600');
+
+        if (maxDrop >= 10) {
+          dropContainer.classList.add('bg-green-100', 'dark:bg-green-500/10');
+          circle.classList.add('text-green-500');
+        } else if (maxDrop > 0) {
+          dropContainer.classList.add('bg-yellow-100', 'dark:bg-yellow-500/10');
+          circle.classList.add('text-yellow-500');
+          if (maxDrop < 10) dropContainer.classList.add('pulse-warning-animation');
+        } else {
+          dropContainer.classList.add('bg-red-100', 'dark:bg-red-500/10');
+          circle.classList.add('text-red-500');
+        }
+      }
+
+      // --- Future Projection Logic ---
+      const durationType = document.querySelector('input[name="projectionMode"]:checked')?.value || 'weeks';
+      const remainingTime = parseInt(document.getElementById('remaining-time')?.value) || 0;
+      const classesPerWeek = parseInt(document.getElementById('classes-per-week')?.value) || 0;
+      let totalRemainingClasses = 0;
+
+      if (durationType === 'weeks') {
+        totalRemainingClasses = remainingTime * classesPerWeek;
+      } else if (durationType === 'days') {
+        const daysPerWeek = parseInt(document.getElementById('days-per-week')?.value) || 0;
+        if (daysPerWeek > 0) {
+          const avgClassesPerDay = classesPerWeek / daysPerWeek;
+          totalRemainingClasses = Math.round(remainingTime * avgClassesPerDay);
+        }
+      }
+
+      const projectionOutput = document.getElementById('projection-output');
+      if (remainingTime > 0 && classesPerWeek > 0) {
+        const totalRequiredAttendance = Math.ceil((totalConducted + totalRemainingClasses) * targetPercentage);
+        const classesNeededToAttend = Math.max(0, totalRequiredAttendance - totalAttended);
+        const possibleSkips = Math.max(0, totalRemainingClasses - classesNeededToAttend);
+        const canReachTarget = classesNeededToAttend <= totalRemainingClasses;
+
+        let finalAttended = canReachTarget ? (totalAttended + classesNeededToAttend) : (totalAttended + totalRemainingClasses);
+        let finalConducted = totalConducted + totalRemainingClasses;
+        const projectedPercentage = finalConducted > 0 ? ((finalAttended / finalConducted) * 100).toFixed(2) : "0.00";
+
+        const projectedPercentEl = document.getElementById('projected-percent');
+        projectedPercentEl.textContent = `${projectedPercentage}%`;
+        projectedPercentEl.classList.toggle('text-green-500', parseFloat(projectedPercentage) >= targetPercentage * 100);
+        projectedPercentEl.classList.toggle('dark:text-green-400', parseFloat(projectedPercentage) >= targetPercentage * 100);
+        projectedPercentEl.classList.toggle('text-red-500', parseFloat(projectedPercentage) < targetPercentage * 100);
+        projectedPercentEl.classList.toggle('dark:text-red-400', parseFloat(projectedPercentage) < targetPercentage * 100);
+
+        projectionOutput.classList.remove('hidden');
+        document.getElementById('total-remaining-classes').textContent = totalRemainingClasses;
+        document.getElementById('required-attendance').textContent = classesNeededToAttend;
+        document.getElementById('allowed-skips').textContent = possibleSkips;
+      } else {
+        projectionOutput.classList.add('hidden');
+      }
+
+      // --- Progress Bar Update ---
+      const progressBar = document.getElementById('attendance-bar');
+      const marker = document.getElementById('target-marker');
+      progressBar.setAttribute('aria-valuenow', currentPercentage.toFixed(1));
+      const targetPercentValue = targetPercentage * 100;
+      progressBar.style.width = `${Math.min(currentPercentage, 100)}%`;
+      progressBar.textContent = `${currentPercentage.toFixed(1)}%`;
+      progressBar.classList.toggle('bg-green-500', currentPercentage >= targetPercentValue);
+      progressBar.classList.toggle('bg-red-500', currentPercentage < targetPercentValue);
+      marker.style.left = `${targetPercentValue}%`;
+    }
+
+    function showMessage(type, text) {
+      const messageBox = document.getElementById('message-box');
+      messageBox.innerHTML = text;
+      messageBox.classList.remove('hidden', 'bg-red-100', 'bg-green-100', 'text-red-700', 'text-green-700');
+
+      if (type === 'success') {
+        messageBox.classList.add('bg-green-100', 'text-green-700');
+      } else if (type === 'error') {
+        messageBox.classList.add('bg-red-100', 'text-red-700');
+        if (text.includes('You must attend at least')) {
+          messageBox.innerHTML += `<br><button onclick="showPathToTarget()" class="calculate-btn text-sm text-white font-bold mt-3 px-4 py-2 rounded-xl">🗺️ Show Me How to Recover</button>`;
+        }
+      }
+      setTimeout(checkStickyState, 0);
+    }
+
+    function displaySubjectBreakdown(subjectStats, targetPercent) {
+      const container = document.getElementById('subject-breakdown-container');
+      const tableBody = document.getElementById('subject-breakdown-body');
+      tableBody.innerHTML = '';
+
+      if (Object.keys(subjectStats).length === 0) {
+        container.classList.add('hidden');
+        return;
+      }
+
+      const sortedSubjects = Object.keys(subjectStats).sort();
+
+      for (const subjectName of sortedSubjects) {
+        const stats = subjectStats[subjectName];
+        if (stats.conducted === 0) continue;
+        const percentage = (stats.attended / stats.conducted) * 100;
+        const textColorClass = percentage >= targetPercent ? 'text-green-600 dark:text-green-300' : 'text-red-600';
+        const row = `
+                <tr>
+                    <td class="px-4 py-2 whitespace-nowrap text-sm font-medium text-gray-800 dark:text-gray-200">${subjectName}</td>
+                    <td class="px-4 py-2 text-center text-sm text-gray-600 dark:text-gray-400">${stats.attended}</td>
+                    <td class="px-4 py-2 text-center text-sm text-gray-600 dark:text-gray-400">${stats.conducted}</td>
+                    <td class="px-4 py-2 text-center text-sm font-bold ${textColorClass}">${percentage.toFixed(2)}%</td>
+                </tr>`;
+        tableBody.innerHTML += row;
+      }
+
+      const toggleBtn = document.getElementById('toggle-details-btn');
+      if (toggleBtn.textContent === 'Hide Details') {
+        container.classList.remove('hidden');
+      }
+    }
+
+    function abbreviateSubjectName(fullName, minLength = 9) {
+      if (fullName.length < minLength) {
+        return fullName;
+      }
+      const stopWords = ['and', 'the', 'in', 'for', 'a', 'an'];
+      const sanitizedName = fullName.replace(/[-/]/g, ' ');
+      const words = sanitizedName.split(' ');
+      const acronym = words
+        .filter(word => word.length > 0 && !stopWords.includes(word.toLowerCase()))
+        .map(word => word[0].toUpperCase())
+        .join('');
+      return acronym;
+    }
+
+    function calculateCustomMissable() {
+      const totalAttended = parseFloat(document.getElementById('total-attended').textContent) || 0;
+      const totalConducted = parseFloat(document.getElementById('total-conducted').textContent) || 0;
+      const targetPercentage = parseFloat(document.getElementById('target-percent').value) / 100;
+      const customAttendInput = parseInt(document.getElementById('custom-attend').value) || 0;
+      const outputEl = document.getElementById('custom-missable-result');
+
+      outputEl.classList.add('hidden');
+      if (customAttendInput <= 0 || isNaN(customAttendInput)) return;
+
+      const numerator = (totalAttended + customAttendInput) - (targetPercentage * (totalConducted + customAttendInput));
+      const maxSkips = Math.floor(numerator / targetPercentage);
+
+      if (maxSkips < 0) {
+        outputEl.textContent = `⚠️ Even after attending ${customAttendInput} more classes, you cannot reach ${targetPercentage * 100}% attendance.`;
+        outputEl.classList.remove('text-gray-800');
+        outputEl.classList.add('text-red-600');
+      } else {
+        const projectedConducted = totalConducted + customAttendInput + maxSkips;
+        const projectedAttended = totalAttended + customAttendInput;
+        const projectedPercent = (projectedAttended / projectedConducted) * 100;
+        const maxFutureAbsence = parseInt(document.getElementById('max-drop')?.textContent) || 0;
+
+        outputEl.innerHTML = `✅ If you attend <strong>${customAttendInput}</strong> more classes, you can afford to miss <strong>${maxSkips}</strong> classes <em>(instead of ${maxFutureAbsence})</em>.<br>
+                🧾 According to this, you will have attended <strong>${projectedAttended}</strong> out of <strong>${projectedConducted}</strong> classes.<br>
+                📊 Projected Attendance: <strong>${projectedPercent.toFixed(2)}%</strong>`;
+        outputEl.classList.remove('text-red-600');
+        outputEl.classList.add('text-gray-800');
+      }
+      outputEl.classList.remove('hidden');
+    }
+
+    function toggleAdvancedDetails() {
+      const dataInputWrapper = document.getElementById('data-input-wrapper');
+      const subjectBreakdownContainer = document.getElementById('subject-breakdown-container');
+      const toggleBtn = document.getElementById('toggle-details-btn');
+      const isCurrentlyHidden = dataInputWrapper.classList.contains('hidden');
+
+      if (isCurrentlyHidden) {
+        dataInputWrapper.classList.remove('hidden');
+        toggleBtn.textContent = 'Hide Details';
+        const tableBody = document.getElementById('subject-breakdown-body');
+        if (tableBody.innerHTML.trim() !== '') {
+          subjectBreakdownContainer.classList.remove('hidden');
+        }
+      } else {
+        dataInputWrapper.classList.add('hidden');
+        subjectBreakdownContainer.classList.add('hidden');
+        toggleBtn.textContent = 'Show Details';
+      }
+    }
+
+    function toggleProjection() {
+      document.getElementById('projection-container').classList.toggle('hidden');
+    }
+
+    function updateDurationMode() {
+      const durationType = document.querySelector('input[name="projectionMode"]:checked').value;
+      const remainingTimeLabel = document.getElementById('remaining-time-label');
+      const daysPerWeekContainer = document.getElementById('days-per-week-container');
+
+      if (durationType === 'weeks') {
+        remainingTimeLabel.textContent = 'Remaining Weeks';
+        daysPerWeekContainer.classList.add('hidden');
+      } else {
+        remainingTimeLabel.textContent = 'Remaining Days';
+        daysPerWeekContainer.classList.remove('hidden');
+      }
+      calculateHours();
+    }
+
+    // --- START: FILE HANDLING LOGIC (FROM SCRIPT 2) ---
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('file-upload');
+
+    dropzone.addEventListener('click', () => fileInput.click());
+
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('border-blue-500', 'bg-blue-50');
+    });
+
+    dropzone.addEventListener('dragleave', () => {
+      dropzone.classList.remove('border-blue-500', 'bg-blue-50');
+    });
+
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('border-blue-500', 'bg-blue-50');
+      const file = e.dataTransfer.files[0];
+      if (file) {
+        handleFile(file);
+      }
+    });
+
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (file) {
+        handleFile(file);
+      }
+    }
+
+    function handleFile(file) {
+      const errorElement = document.getElementById('error-message');
+      errorElement.classList.add('hidden');
+      errorElement.textContent = '';
+      const dropzoneElement = document.getElementById('dropzone'); // Get the element
+
+      const ext = file.name.split('.').pop().toLowerCase();
+      const reader = new FileReader();
+
+      if (ext === 'csv') {
+        reader.onload = function (e) {
+          const text = e.target.result;
+          document.getElementById('data-input').value = text.trim();
+          // Reset overlay session to allow it to show again for new data
+          sessionStorage.removeItem('overlayShownThisSession');
+          dropzoneElement.classList.add('drop-success-animation');
+          calculateHours();
+          setTimeout(() => {
+            dropzoneElement.classList.remove('drop-success-animation');
+          }, 800);
+        };
+        reader.readAsText(file);
+      } else if (ext === 'xlsx') {
+        reader.onload = function (e) {
+          try {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            if (!workbook.SheetNames.length) {
+              throw new Error("No sheets found in Excel file.");
+            }
+            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+            const csvText = XLSX.utils.sheet_to_csv(firstSheet);
+            if (!csvText.trim()) {
+              throw new Error("Excel sheet appears to be empty or improperly formatted.");
+            }
+            document.getElementById('data-input').value = csvText.trim();
+            // Reset overlay session to allow it to show again for new data
+            sessionStorage.removeItem('overlayShownThisSession');
+            dropzoneElement.classList.add('drop-success-animation');
+            calculateHours();
+            setTimeout(() => {
+              dropzoneElement.classList.remove('drop-success-animation');
+            }, 800);
+          } catch (error) {
+            showError(`Error reading Excel file: ${error.message}`);
+          }
+        };
+        reader.onerror = function () {
+          showError("Failed to read the file. Please try again or use a different file.");
+        };
+        reader.readAsArrayBuffer(file);
+      } else {
+        showError('Unsupported file format. Please upload a .csv or .xlsx file.');
+      }
+    }
+
+    function showError(message) {
+      const errorElement = document.getElementById('error-message');
+      errorElement.textContent = message;
+      errorElement.classList.remove('hidden');
+    }
+    // --- END: FILE HANDLING LOGIC ---
+
+
+    function showToast(message, duration = 3000) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, duration);
+    }
+
+    document.querySelectorAll('input[name="loadOption"]').forEach((radio) => {
+      radio.addEventListener('change', () => {
+        localStorage.setItem('loadPreference', radio.value);
+      });
+    });
+
+    function loadMostRecentSave() {
+      const allSaves = JSON.parse(localStorage.getItem('attendanceAppSaves')) || {};
+      let mostRecentSave = null;
+      let mostRecentSlotId = null;
+
+      for (const slotId in allSaves) {
+        const currentSlot = allSaves[slotId];
+        if (currentSlot.timestamp) {
+          if (!mostRecentSave || new Date(currentSlot.timestamp) > new Date(mostRecentSave.timestamp)) {
+            mostRecentSave = currentSlot;
+            mostRecentSlotId = slotId;
+          }
+        }
+      }
+
+      if (mostRecentSlotId) {
+        loadFromSlot(mostRecentSlotId); // Use your existing function to load the data
+        return true;
+      }
+      return false;
+    }
+
+    window.addEventListener('load', async () => {
+      const preference = localStorage.getItem('loadPreference') || 'none';
+      const radio = document.querySelector(`input[name="loadOption"][value="${preference}"]`);
+      if (radio) radio.checked = true;
+
+      if (preference === 'resume') {
+        const loaded = loadMostRecentSave(); // Call the new function
+        if (loaded) {
+          showToast("✅ Resumed most recent save.");
+        }
+      } else if (preference === 'clipboard') {
+        try {
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            const text = await navigator.clipboard.readText();
+            if (text) {
+              document.getElementById('data-input').value = text;
+              sessionStorage.removeItem('overlayShownThisSession');
+              calculateHours?.();
+              showToast("📋 Pasted from clipboard.");
+            }
+          }
+        } catch (err) {
+          console.log('Clipboard read failed or denied:', err);
+        }
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const preference = localStorage.getItem('loadPreference') || 'none';
+      const radio = document.querySelector(`input[name="loadOption"][value="${preference}"]`);
+      if (radio) radio.checked = true;
+    });
+
+    // REPLACE your old 'paste-btn' event listener with this one.
+    document.getElementById('paste-btn').addEventListener('click', async () => {
+      // First, check if the Clipboard API is even supported by the browser.
+      if (!navigator.clipboard || !navigator.clipboard.readText) {
+        showToast('📋 This browser does not support pasting from the clipboard.');
+        return;
+      }
+
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          const dataInput = document.getElementById('data-input');
+          dataInput.value = text;
+          sessionStorage.removeItem('overlayShownThisSession');
+          calculateHours();
+          showToast('📋 Pasted from clipboard!'); // Success message
+        } else {
+          showToast('📋 Clipboard is empty.'); // Handle case where clipboard has no text
+        }
+      } catch (err) {
+        // Log the technical error for debugging, but don't show it to the user.
+        console.error("Clipboard paste error:", err);
+
+        // Show a user-friendly toast notification instead of an alert.
+        if (err.name === 'NotAllowedError') {
+          showToast('📋 Pasting permission was denied.');
+        } else {
+          showToast('❌ Could not paste from clipboard.');
+        }
+      }
+    });
+
+    function showMaxDropOverlay(maxDropValue, requiredClasses) {
+      if (sessionStorage.getItem('overlayShownThisSession')) {
+        return;
+      }
+      const showOverlayPref = localStorage.getItem('showOverlay');
+      if (showOverlayPref === 'no') return;
+
+      const overlay = document.getElementById('max-drop-overlay');
+      const card = document.getElementById('max-drop-card');
+      const message = document.getElementById('max-drop-message');
+      const details = document.getElementById('max-drop-details');
+      const lottieContainer = document.getElementById('lottie-container');
+
+      // Reset previous state classes
+      card.classList.remove('glow-success', 'glow-warning', 'glow-danger');
+      let detailText = '';
+
+      if (maxDropValue >= 10) {
+        message.innerHTML = `😎 <span class="gradient-text-success">Great News!</span> 🎉`;
+        detailText = `You can afford to miss <strong>${maxDropValue}</strong> classes. Keep it up!`;
+        card.classList.add('glow-success');
+        // loadLottie(lottieContainer, 'https://assets2.lottiefiles.com/packages/lf20_touohxv0.json');
+        loadLottie(lottieContainer, './attendance-drop-calculator/succ.json');
+      } else if (maxDropValue > 0) {
+        message.innerHTML = `😬 <span class="gradient-text-warning">Heads Up</span> ⚠️`;
+        detailText = `You only have <strong>${maxDropValue}</strong> skip(s) left. Plan wisely.`;
+        card.classList.add('glow-warning');
+        loadLottie(lottieContainer, './attendance-drop-calculator/warn.json');
+      } else {
+        message.innerHTML = `🚨 <span class="gradient-text-danger">No More Skips!</span> ❌`;
+        detailText = `You must attend the next <strong>${requiredClasses}</strong> classes consecutively to recover.`;
+        card.classList.add('glow-danger');
+        loadLottie(lottieContainer, './attendance-drop-calculator/doomed.json');
+      }
+
+      // Make the numbers in the details pop
+      details.innerHTML = detailText.replace(/<strong>(\d+)<\/strong>/g, '<strong class="text-4xl font-bold text-black dark:text-white mx-1">$1</strong>');
+
+      overlay.classList.remove('hidden');
+      setTimeout(() => {
+        card.classList.remove('translate-y-full'); // Trigger slide-up animation
+        sessionStorage.setItem('overlayShownThisSession', 'true');
+      }, 20);
+    }
+
+    function dismissMaxDropOverlay() {
+      const card = document.getElementById('max-drop-card');
+      const overlay = document.getElementById('max-drop-overlay');
+
+      card.classList.add('translate-y-full'); // Trigger slide-down animation
+
+      // Wait for animation to finish before hiding the overlay
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+      }, 500); // This duration should match the CSS transition duration
+    }
+
+    document.getElementById('max-drop-overlay').addEventListener('click', (event) => {
+      if (event.target === event.currentTarget) {
+        dismissMaxDropOverlay();
+      }
+    });
+
+    function loadLottie(container, url) {
+      if (lottieAnimation) {
+        lottieAnimation.destroy();
+      }
+      container.innerHTML = '';
+      lottieAnimation = lottie.loadAnimation({
+        container: container,
+        renderer: 'svg',
+        loop: true,
+        autoplay: true,
+        path: url
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const toggle = document.getElementById('show-overlay-toggle');
+      const pref = localStorage.getItem('showOverlay');
+      toggle.checked = pref !== 'no';
+    });
+
+    document.getElementById('show-overlay-toggle').addEventListener('change', (e) => {
+      localStorage.setItem('showOverlay', e.target.checked ? 'yes' : 'no');
+    });
+
+    function clearTextarea() {
+      if (confirm("Are you sure you want to clear the attendance data?")) {
+        document.getElementById('data-input').value = '';
+        // Recalculate to reset the results
+        calculateHours();
+      }
+    }
+
+    // --- Charting Logic ---
+    window.overallDonutChartInstance = null;
+    window.subjectBarChartInstance = null;
+
+    function drawOverallDonutChart(totalPresent, totalOD, totalAbsent) {
+      const ctx = document.getElementById('overallDonutChart').getContext('2d');
+      const overallChartContainer = document.getElementById('overall-chart-container');
+      overallChartContainer.classList.remove('hidden');
+
+      const textColor = document.documentElement.classList.contains('dark') ? '#f9fafb' : '#1f2937';
+      const successColor = document.documentElement.classList.contains('dark') ? '#4ade80' : '#16a34a';
+      const warningColor = document.documentElement.classList.contains('dark') ? '#fbbf24' : '#f59e0b';
+      const errorColor = document.documentElement.classList.contains('dark') ? '#f87171' : '#dc2626';
+
+      const data = {
+        labels: ['Present', 'OD', 'Absent'],
+        datasets: [{
+          data: [totalPresent, totalOD, totalAbsent],
+          backgroundColor: [successColor, warningColor, errorColor],
+          hoverBackgroundColor: [successColor, warningColor, errorColor],
+          borderColor: document.documentElement.classList.contains('dark') ? '#1f2937' : '#ffffff',
+          borderWidth: 2
+        }]
+      };
+
+      const options = {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '70%',
+        plugins: {
+          legend: { labels: { color: textColor, font: { size: 14 } }, position: 'right' },
+          title: { display: false }
+        },
+        animation: { animateScale: true, animateRotate: true }
+      };
+
+      window.overallDonutChartInstance = new Chart(ctx, { type: 'doughnut', data: data, options: options });
+    }
+
+    function drawSubjectBarChart(subjectStats, targetPercentage) {
+      const ctx = document.getElementById('subjectBarChart').getContext('2d');
+      const subjectChartContainer = document.getElementById('subject-chart-container');
+
+      if (Object.keys(subjectStats).length === 0) {
+        subjectChartContainer.classList.add('hidden');
+        return;
+      }
+      subjectChartContainer.classList.remove('hidden');
+
+      const labels = [], percentages = [], backgroundColors = [];
+      const textColor = document.documentElement.classList.contains('dark') ? '#f9fafb' : '#1f2937';
+      const greenColor = document.documentElement.classList.contains('dark') ? '#4ade80' : '#16a34a';
+      const redColor = document.documentElement.classList.contains('dark') ? '#f87171' : '#dc2626';
+      const gridColor = document.documentElement.classList.contains('dark') ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+      const borderColor = document.documentElement.classList.contains('dark') ? '#374151' : '#e5e7eb';
+
+      const sortedSubjects = Object.keys(subjectStats).sort();
+
+      for (const subjectName of sortedSubjects) {
+        const stats = subjectStats[subjectName];
+        if (stats.conducted === 0) continue;
+
+        const percentage = (stats.attended / stats.conducted) * 100;
+        const displayName = abbreviateSubjectName(subjectName);
+        labels.push(displayName);
+        percentages.push(percentage.toFixed(2));
+        backgroundColors.push(percentage >= targetPercentage ? greenColor : redColor);
+      }
+
+      const data = {
+        labels: labels,
+        datasets: [{ label: 'Attendance %', data: percentages, backgroundColor: backgroundColors, borderWidth: 1 }]
+      };
+
+      const options = {
+        responsive: true,
+        maintainAspectRatio: false,
+        indexAxis: 'y',
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function (context) {
+                const originalLabel = sortedSubjects[context.dataIndex];
+                let percentageLabel = context.dataset.label || '';
+                if (percentageLabel) { percentageLabel += ': '; }
+                if (context.parsed.x !== null) { percentageLabel += context.parsed.x.toFixed(2) + '%'; }
+                return [originalLabel, percentageLabel];
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            title: { display: true, text: 'Attendance Percentage', color: textColor },
+            min: 0, max: 100, ticks: { color: textColor },
+            grid: { color: gridColor, borderColor: borderColor }
+          },
+          y: { ticks: { color: textColor }, grid: { display: false } }
+        },
+        animation: { duration: 1000, easing: 'easeOutQuart' }
+      };
+
+      if (window.subjectBarChartInstance) {
+        window.subjectBarChartInstance.destroy();
+      }
+      window.subjectBarChartInstance = new Chart(ctx, { type: 'bar', data: data, options: options });
+    }
+
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
+    const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
+
+    // Function to apply the theme and update the icon visibility
+    function applyTheme(isDarkMode) {
+      if (isDarkMode) {
+        document.documentElement.classList.add('dark');
+        themeToggleLightIcon.classList.remove('hidden');
+        themeToggleDarkIcon.classList.add('hidden');
+      } else {
+        document.documentElement.classList.remove('dark');
+        themeToggleDarkIcon.classList.remove('hidden');
+        themeToggleLightIcon.classList.add('hidden');
+      }
+    }
+
+    // Check user's preference on page load
+    // This logic runs immediately to prevent a "flash" of the wrong theme
+    if (
+      localStorage.getItem('color-theme') === 'dark' ||
+      (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)
+    ) {
+      applyTheme(true);
+    } else {
+      applyTheme(false);
+    }
+
+    // Add click event listener to the toggle button
+    themeToggleBtn.addEventListener('click', function () {
+      const isCurrentlyDark = document.documentElement.classList.contains('dark');
+
+      if (isCurrentlyDark) {
+        localStorage.setItem('color-theme', 'light');
+        applyTheme(false);
+      } else {
+        localStorage.setItem('color-theme', 'dark');
+        applyTheme(true);
+      }
+      if (document.getElementById('data-input').value.trim() !== '') {
+        calculateHours();
+      }
+    });
+
+    // Function to animate numbers counting up
+    function animateValue(element, start, end, duration) {
+      let startTimestamp = null;
+      const step = (timestamp) => {
+        if (!startTimestamp) startTimestamp = timestamp;
+        const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+        const currentValue = Math.floor(progress * (end - start) + start);
+        element.textContent = currentValue;
+        if (progress < 1) {
+          window.requestAnimationFrame(step);
+        }
+      };
+      window.requestAnimationFrame(step);
+    }
+
+    // --- START: Holiday Planner Logic ---
+
+    // This function handles the new toggle UI
+    function updateHolidayInputMode() {
+      const mode = document.querySelector('input[name="holidayInputMode"]:checked').value;
+      const daysInput = document.getElementById('holiday-input-days');
+      const classesInput = document.getElementById('holiday-input-classes');
+
+      if (mode === 'days') {
+        daysInput.classList.remove('hidden');
+        classesInput.classList.add('hidden');
+      } else {
+        daysInput.classList.add('hidden');
+        classesInput.classList.remove('hidden');
+      }
+    }
+
+    // Add event listeners to the radio buttons to trigger the UI change
+    document.querySelectorAll('input[name="holidayInputMode"]').forEach(radio => {
+      radio.addEventListener('change', updateHolidayInputMode);
+    });
+
+    // Run it once on load to set the initial state
+    document.addEventListener('DOMContentLoaded', updateHolidayInputMode);
+
+    function calculateHolidayImpact() {
+      // --- 1. Get all required values ---
+      const resultEl = document.getElementById('holiday-impact-result');
+      const mode = document.querySelector('input[name="holidayInputMode"]:checked').value;
+      const classesToAttendBefore = parseInt(document.getElementById('attend-before-leave').value) || 0;
+
+      let totalMissedClasses = 0;
+      let leaveDescription = "";
+
+      // --- 2. Validate Inputs and determine total missed classes based on mode ---
+      if (mode === 'days') {
+        const holidayDays = parseInt(document.getElementById('holiday-days').value);
+        const classesPerDay = parseInt(document.getElementById('classes-per-holiday-day').value);
+        if (isNaN(holidayDays) || holidayDays < 0 || isNaN(classesPerDay) || classesPerDay <= 0) {
+          resultEl.innerHTML = 'Please enter valid numbers for holiday days and classes per day.';
+          resultEl.className = 'mt-4 p-4 rounded-lg font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-500/20 dark:text-yellow-300';
+          resultEl.classList.remove('hidden');
+          return;
+        }
+        totalMissedClasses = holidayDays * classesPerDay;
+        leaveDescription = `a <strong>${holidayDays}-day</strong> leave (~${totalMissedClasses} classes missed)`;
+      } else { // mode === 'classes'
+        totalMissedClasses = parseInt(document.getElementById('total-missed-classes').value);
+        if (isNaN(totalMissedClasses) || totalMissedClasses < 0) {
+          resultEl.innerHTML = 'Please enter a valid number of total classes to miss.';
+          resultEl.className = 'mt-4 p-4 rounded-lg font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-500/20 dark:text-yellow-300';
+          resultEl.classList.remove('hidden');
+          return;
+        }
+        leaveDescription = `a leave of <strong>${totalMissedClasses}</strong> classes`;
+      }
+
+      // --- 3. Get current attendance data ---
+      const currentTotalAttended = parseFloat(document.getElementById('total-attended').textContent);
+      const currentTotalConducted = parseFloat(document.getElementById('total-conducted').textContent);
+      const targetPercent = parseFloat(document.getElementById('target-percent').value);
+
+      if (isNaN(currentTotalAttended) || isNaN(currentTotalConducted) || currentTotalConducted === 0) {
+        resultEl.innerHTML = 'Please calculate your current attendance before planning holidays.';
+        resultEl.className = 'mt-4 p-4 rounded-lg font-medium bg-red-100 text-red-800 dark:bg-red-500/20 dark:text-red-300';
+        resultEl.classList.remove('hidden');
+        return;
+      }
+
+      // --- 4. Perform the NEW Holiday Calculation ---
+      // First, calculate the state AFTER attending the extra classes
+      const attendedAfterExtra = currentTotalAttended + classesToAttendBefore;
+      const conductedAfterExtra = currentTotalConducted + classesToAttendBefore;
+
+      // Now, calculate the final state AFTER the leave
+      const conductedAfterHoliday = conductedAfterExtra + totalMissedClasses;
+      const attendedAfterHoliday = attendedAfterExtra; // Attended hours don't change during the leave
+      const percentageAfterHoliday = (attendedAfterHoliday / conductedAfterHoliday) * 100;
+
+      let message = `
+      <h3 class="font-bold text-lg mb-2">Holiday Impact Analysis</h3>
+      <p class="text-sm">By first attending <strong>${classesToAttendBefore}</strong> classes and then taking ${leaveDescription}, your new attendance would be:</p>
+      <ul class="list-disc list-inside text-sm my-2 space-y-1">
+        <li>Total Attended: <strong>${attendedAfterHoliday}</strong></li>
+        <li>Total Conducted: <strong>${conductedAfterHoliday}</strong></li>
+      </ul>
+      <p class="text-xl font-bold">Projected Attendance: <span class="${percentageAfterHoliday >= targetPercent ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}">${percentageAfterHoliday.toFixed(2)}%</span></p>
+    `;
+
+      // --- 5. Determine if they are safe and calculate recovery if needed ---
+      if (percentageAfterHoliday >= targetPercent) {
+        resultEl.className = 'mt-4 p-4 rounded-lg text-left font-medium bg-green-100 text-green-800 dark:bg-green-500/20 dark:text-green-300';
+        message += `
+            <hr class="my-3 border-green-300 dark:border-green-700">
+            <p class="font-semibold">✅ This plan is safe! Your attendance will remain above the ${targetPercent}% target.</p>
+        `;
+      } else {
+        resultEl.className = 'mt-4 p-4 rounded-lg text-left font-medium bg-red-100 text-red-800 dark:bg-red-500/20 dark:text-red-300';
+        const requiredRecoveryClasses = Math.ceil(
+          ((targetPercent / 100) * conductedAfterHoliday - attendedAfterHoliday) / (1 - (targetPercent / 100))
+        );
+        message += `
+            <hr class="my-3 border-red-300 dark:border-red-700">
+            <p class="font-semibold">⚠️ This plan will drop your attendance below the target!</p>
+            <p class="mt-2">To recover, you will need to attend approx. <strong>${requiredRecoveryClasses}</strong> consecutive classes <strong>after</strong> your leave.</p>
+        `;
+      }
+
+      resultEl.innerHTML = message;
+      resultEl.classList.remove('hidden');
+    }
+    // PASTE THIS JAVASCRIPT CODE INTO YOUR MAIN SCRIPT BLOCK
+
+    /**
+     * Populates the dropdown for the What-If planner with current subjects.
+     * @param {object} subjectStats - The aggregated stats for all subjects.
+     */
+    function populateWhatIfSubjects(subjectStats) {
+      const selectEl = document.getElementById('what-if-subject');
+      const whatIfContainer = document.getElementById('what-if-container');
+
+      if (!selectEl || Object.keys(subjectStats).length === 0) {
+        whatIfContainer.classList.add('hidden');
+        return;
+      }
+
+      whatIfContainer.classList.remove('hidden');
+      const currentSelection = selectEl.value; // Preserve selection if possible
+      selectEl.innerHTML = '<option value="">-- Choose a subject --</option>'; // Clear old options
+
+      for (const subjectName of Object.keys(subjectStats).sort()) {
+        const option = document.createElement('option');
+        option.value = subjectName;
+        option.textContent = subjectName;
+        selectEl.appendChild(option);
+      }
+
+      if (currentSelection) {
+        selectEl.value = currentSelection;
+      }
+    }
+
+    /**
+     * Runs the simulation for the Advanced What-If planner.
+     */
+    function runWhatIfSimulation() {
+      const subjectName = document.getElementById('what-if-subject').value;
+      const action = document.getElementById('what-if-action').value;
+      const numClasses = parseInt(document.getElementById('what-if-classes').value);
+      const resultEl = document.getElementById('what-if-result');
+
+      const totalAttended = parseFloat(document.getElementById('total-attended').textContent);
+      const totalConducted = parseFloat(document.getElementById('total-conducted').textContent);
+      const targetPercent = parseFloat(document.getElementById('target-percent').value);
+
+      // --- 1. Input Validation ---
+      if (!subjectName || isNaN(numClasses) || numClasses <= 0) {
+        resultEl.innerHTML = 'Please select a subject and enter a valid number of classes.';
+        resultEl.className = 'mt-4 p-4 rounded-lg text-left font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-500/20 dark:text-yellow-300';
+        resultEl.classList.remove('hidden');
+        return;
+      }
+
+      // --- 2. Get Original State ---
+      const originalSubject = currentSubjectStats[subjectName];
+      const originalSubjectPercent = (originalSubject.attended / originalSubject.conducted) * 100;
+      const originalOverallPercent = (totalAttended / totalConducted) * 100;
+
+      // --- 3. Simulate the Change ---
+      let simAttended = totalAttended;
+      let simConducted = totalConducted;
+      let simSubjectAttended = originalSubject.attended;
+      let simSubjectConducted = originalSubject.conducted;
+
+      if (action === 'attend') {
+        simAttended += numClasses;
+        simConducted += numClasses;
+        simSubjectAttended += numClasses;
+        simSubjectConducted += numClasses;
+      } else { // action === 'miss'
+        simConducted += numClasses;
+        simSubjectConducted += numClasses;
+      }
+
+      const newSubjectPercent = (simSubjectAttended / simSubjectConducted) * 100;
+      const newOverallPercent = (simAttended / simConducted) * 100;
+
+      // --- 4. Prepare and Display the Result ---
+      const subjectChangeHtml = `<strong>${newSubjectPercent.toFixed(2)}%</strong> 
+    <span class="${newSubjectPercent >= originalSubjectPercent ? 'text-green-600' : 'text-red-600'}">
+      (${newSubjectPercent > originalSubjectPercent ? '+' : ''}${(newSubjectPercent - originalSubjectPercent).toFixed(2)}%)
+    </span>`;
+
+      const overallChangeHtml = `<strong>${newOverallPercent.toFixed(2)}%</strong> 
+    <span class="${newOverallPercent >= originalOverallPercent ? 'text-green-600' : 'text-red-600'}">
+      (${newOverallPercent > originalOverallPercent ? '+' : ''}${(newOverallPercent - originalOverallPercent).toFixed(2)}%)
+    </span>`;
+
+      const resultHtml = `
+    <h4 class="font-bold">Simulation Result:</h4>
+    <p>After you <strong>${action} ${numClasses}</strong> class(es) of "<strong>${subjectName}</strong>":</p>
+    <ul class="list-disc list-inside text-sm my-2 space-y-1">
+      <li>Subject Attendance: ${originalSubjectPercent.toFixed(2)}% &rarr; ${subjectChangeHtml}</li>
+      <li>Overall Attendance: ${originalOverallPercent.toFixed(2)}% &rarr; ${overallChangeHtml}</li>
+    </ul>
+    <p class="mt-2 text-xs font-semibold ${newOverallPercent >= targetPercent ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400'}">
+      ${newOverallPercent >= targetPercent ? '✅ You would remain above the target.' : '🚨 This would put you below the target!'}
+    </p>
+  `;
+
+      resultEl.innerHTML = resultHtml;
+      resultEl.className = 'mt-4 p-4 rounded-lg text-left font-medium bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/20';
+      resultEl.classList.remove('hidden');
+    }
+
+    // PASTE THIS JAVASCRIPT CODE INTO YOUR MAIN SCRIPT BLOCK
+
+    /**
+     * Analyzes attendance data and generates actionable advice.
+     * @param {object} subjectStats - The aggregated stats for all subjects.
+     * @param {number} targetPercent - The user's target percentage (e.g., 65).
+     * @param {number} overallPercent - The user's current overall percentage.
+     */
+    function generateSmartAdvice(subjectStats, targetPercent, overallPercent) {
+      const advisorContainer = document.getElementById('smart-advisor-container');
+      const recommendationsEl = document.getElementById('advisor-recommendations');
+
+      if (!advisorContainer || !recommendationsEl || Object.keys(subjectStats).length === 0) {
+        return;
+      }
+
+      const advice = [];
+      const criticalSubjects = [];
+      const warningSubjects = [];
+      const safeSubjects = [];
+
+      // --- 1. Categorize Subjects ---
+      for (const subjectName in subjectStats) {
+        const stats = subjectStats[subjectName];
+        if (stats.conducted === 0) continue;
+        const percent = (stats.attended / stats.conducted) * 100;
+
+        if (percent < targetPercent) {
+          criticalSubjects.push({ name: subjectName, percent: percent });
+        } else if (percent < targetPercent + 5) { // "On the bubble" threshold
+          warningSubjects.push({ name: subjectName, percent: percent });
+        } else {
+          safeSubjects.push({ name: subjectName, percent: percent });
+        }
+      }
+
+      // Sort by most critical first
+      criticalSubjects.sort((a, b) => a.percent - b.percent);
+      warningSubjects.sort((a, b) => a.percent - b.percent);
+
+      // --- 2. Generate Advice based on Categories ---
+      if (overallPercent < targetPercent) {
+        advice.push({
+          type: 'critical',
+          text: `Your overall attendance is <strong>below target</strong>. Prioritize attending all classes, especially those listed below.`
+        });
+      }
+
+      criticalSubjects.forEach(sub => {
+        advice.push({
+          type: 'critical',
+          text: `🚨 <strong>${sub.name}</strong> is critical at <strong>${sub.percent.toFixed(1)}%</strong>. Do not miss any more classes for this subject.`
+        });
+      });
+
+      warningSubjects.forEach(sub => {
+        advice.push({
+          type: 'warning',
+          text: `⚠️ <strong>${sub.name}</strong> is close to the target at <strong>${sub.percent.toFixed(1)}%</strong>. Be cautious about skipping.`
+        });
+      });
+
+      if (criticalSubjects.length === 0 && warningSubjects.length === 0) {
+        advice.push({
+          type: 'success',
+          text: `✅ Great job! All your subjects are currently above the target percentage. Keep up the good work!`
+        });
+      } else if (safeSubjects.length > 0) {
+        const safestSubject = safeSubjects.sort((a, b) => b.percent - a.percent)[0];
+        advice.push({
+          type: 'info',
+          text: `💡 If you absolutely must miss a class, your safest option is <strong>${safestSubject.name}</strong> at <strong>${safestSubject.percent.toFixed(1)}%</strong>.`
+        });
+      }
+
+      // --- 3. Render the Advice to the UI ---
+      recommendationsEl.innerHTML = '';
+      if (advice.length > 0) {
+        advice.forEach(item => {
+          let bgColor, textColor, borderColor;
+          switch (item.type) {
+            case 'critical':
+              bgColor = 'bg-red-100 dark:bg-red-500/10';
+              textColor = 'text-red-800 dark:text-red-300';
+              borderColor = 'border-red-400 dark:border-red-500/30';
+              break;
+            case 'warning':
+              bgColor = 'bg-yellow-100 dark:bg-yellow-500/10';
+              textColor = 'text-yellow-800 dark:text-yellow-300';
+              borderColor = 'border-yellow-400 dark:border-yellow-500/30';
+              break;
+            case 'success':
+              bgColor = 'bg-green-100 dark:bg-green-500/10';
+              textColor = 'text-green-800 dark:text-green-300';
+              borderColor = 'border-green-400 dark:border-green-500/30';
+              break;
+            default: // info
+              bgColor = 'bg-blue-100 dark:bg-blue-500/10';
+              textColor = 'text-blue-800 dark:text-blue-300';
+              borderColor = 'border-blue-400 dark:border-blue-500/30';
+          }
+          recommendationsEl.innerHTML += `
+        <div class="p-3 rounded-lg text-sm font-medium border ${bgColor} ${textColor} ${borderColor}">
+          ${item.text}
+        </div>
+      `;
+        });
+        advisorContainer.classList.remove('hidden');
+      } else {
+        advisorContainer.classList.add('hidden');
+      }
+    }
+
+    // Add this new JavaScript to your main script tag
+
+    /**
+     * Calculates and displays the "Path to Target" when a user is below their goal.
+     */
+    function showPathToTarget() {
+      const totalAttended = parseFloat(document.getElementById('total-attended').textContent);
+      const totalConducted = parseFloat(document.getElementById('total-conducted').textContent);
+      const targetPercent = parseFloat(document.getElementById('target-percent').value) / 100;
+
+      // Calculate the number of consecutive classes needed
+      const deficit = (targetPercent * totalConducted) - totalAttended;
+      if (deficit <= 0) return; // Don't run if they are already at or above the target
+
+      const requiredRecoveryClasses = Math.ceil(deficit / (1 - targetPercent));
+
+      const pathResultsEl = document.getElementById('path-results');
+      pathResultsEl.innerHTML = '';
+
+      let path1HTML = `
+    <div class="p-4 border border-blue-200 dark:border-blue-700 rounded-lg bg-blue-50 dark:bg-blue-500/10">
+      <h4 class="font-bold text-blue-800 dark:text-blue-300">Option 1: The Express Lane</h4>
+      <p class="text-sm text-gray-600 dark:text-gray-400">To reach your target as quickly as possible, you must attend the next <strong>${requiredRecoveryClasses}</strong> classes consecutively without any absences.</p>
+      
+      <button onclick="downloadCalendarReminder(${requiredRecoveryClasses})" class="mt-3 text-sm font-semibold text-white bg-blue-500 hover:bg-blue-600 px-3 py-1.5 rounded-lg shadow-sm transition-all">
+        🗓️ Add Reminder to Calendar
+      </button>
+      
+    </div>
+  `;
+      pathResultsEl.innerHTML += path1HTML;
+
+      // --- Path 2: Balanced Approach (Example) ---
+      // This shows how you can offer more complex plans
+      const balancedAttend = requiredRecoveryClasses + 10;
+      const newAttended = totalAttended + balancedAttend;
+      const newConducted = totalConducted + balancedAttend;
+      const numerator = newAttended - (targetPercent * newConducted);
+      const allowedSkips = Math.floor(numerator / targetPercent);
+
+      let path2HTML = `
+    <div class="p-4 border-gray-200 dark:border-gray-600 rounded-lg">
+      <h4 class="font-bold text-gray-800 dark:text-gray-300">Option 2: The Balanced Approach</h4>
+      <p class="text-sm text-gray-600 dark:text-gray-400">If you attend the next <strong>${balancedAttend}</strong> classes, you will build a buffer allowing you to miss <strong>${allowedSkips}</strong> class(es) afterward and still stay above your target.</p>
+    </div>
+  `;
+      pathResultsEl.innerHTML += path2HTML;
+
+      // Show the modal
+      const modal = document.getElementById('path-modal');
+      const card = document.getElementById('path-modal-card');
+      modal.classList.remove('hidden');
+      setTimeout(() => {
+        card.classList.remove('opacity-0', 'scale-95');
+      }, 10);
+    }
+
+    /**
+     * Closes the "Path to Target" modal.
+     */
+    function closePathModal() {
+      const modal = document.getElementById('path-modal');
+      const card = document.getElementById('path-modal-card');
+      card.classList.add('opacity-0', 'scale-95');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+      }, 200); // Match transition duration
+    }
+
+    // Add this new JavaScript function to your script
+
+    /**
+     * Analyzes raw data for trends and patterns in absences.
+     * @param {object} subjectStats - The aggregated stats, including an array of absence dates.
+     */
+    function analyzeTrends(subjectStats) {
+      const trendsContainer = document.getElementById('trends-container');
+      const trendsResultsEl = document.getElementById('trends-results');
+      trendsResultsEl.innerHTML = '';
+
+      let allAbsences = [];
+      for (const subject in subjectStats) {
+        if (subjectStats[subject].absences && subjectStats[subject].absences.length > 0) {
+          allAbsences = allAbsences.concat(subjectStats[subject].absences);
+        }
+      }
+
+      if (allAbsences.length < 3) { // Don't show trends for too few absences
+        trendsContainer.classList.add('hidden');
+        return;
+      }
+
+      const insights = [];
+      const daysOfWeek = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const dayCounts = new Array(7).fill(0);
+
+      allAbsences.forEach(absence => {
+        // Check for a valid date before getting the day
+        if (absence.date && !isNaN(absence.date.getDay())) {
+          dayCounts[absence.date.getDay()]++;
+        }
+      });
+
+      const maxAbsencesOnDay = Math.max(...dayCounts);
+      if (maxAbsencesOnDay > 1) {
+        const mostMissedDayIndex = dayCounts.indexOf(maxAbsencesOnDay);
+        const mostMissedDay = daysOfWeek[mostMissedDayIndex];
+        insights.push(`🗓️ You miss the most classes on *${mostMissedDay}s*.`);
+      }
+
+      // Recency Analysis
+      const now = new Date();
+      const sevenDaysAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7);
+      const recentAbsences = allAbsences.filter(a => a.date > sevenDaysAgo).length;
+
+      if (recentAbsences >= 2) {
+        insights.push(`⚠️ *Recency Alert:* You've missed **${recentAbsences}** classes in the last 7 days. Be careful not to let this become a habit.`);
+      }
+
+      if (insights.length > 0) {
+        insights.forEach(insight => {
+          trendsResultsEl.innerHTML += `
+        <div class="p-3 rounded-lg text-sm font-medium border bg-gray-50 border-gray-200 dark:bg-gray-800/50 dark:border-gray-700">
+          ${insight}
+        </div>`;
+        });
+        trendsContainer.classList.remove('hidden');
+      } else {
+        trendsContainer.classList.add('hidden');
+      }
+    }
+
+    // ADD THIS NEW JAVASCRIPT BLOCK TO YOUR SCRIPT
+
+    const MAX_SAVES = 4; // You can change this number
+    const LOCAL_STORAGE_KEY = 'attendanceAppSaves';
+
+    function openSavesModal() {
+      const modal = document.getElementById('saves-modal');
+      const card = document.getElementById('saves-modal-card');
+      renderSavesList();
+      modal.classList.remove('hidden');
+      setTimeout(() => card.classList.remove('opacity-0', 'scale-95'), 10);
+    }
+
+    function closeSavesModal() {
+      const modal = document.getElementById('saves-modal');
+      const card = document.getElementById('saves-modal-card');
+      card.classList.add('opacity-0', 'scale-95');
+      setTimeout(() => modal.classList.add('hidden'), 200);
+    }
+
+    function renderSavesList() {
+      const savesListEl = document.getElementById('saves-list');
+      savesListEl.innerHTML = '';
+      const allSaves = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY)) || {};
+
+      for (let i = 1; i <= MAX_SAVES; i++) {
+        const slotId = `slot${i}`;
+        const savedSlot = allSaves[slotId];
+
+        const slotName = savedSlot?.name || `Save Slot ${i}`;
+        const lastSaved = savedSlot?.timestamp ? new Date(savedSlot.timestamp).toLocaleString() : 'Empty';
+
+        const slotHTML = `
+      <div class="p-3 border rounded-lg flex items-center justify-between gap-2 dark:border-gray-600">
+        <div class="flex-grow">
+          <input type="text" id="slot-name-${slotId}" value="${slotName}" class="w-full text-sm font-semibold bg-transparent border-b border-transparent focus:border-blue-500 focus:outline-none dark:text-white">
+          <p class="text-xs text-gray-400">Last saved: ${lastSaved}</p>
+        </div>
+        <div class="flex-shrink-0 flex gap-2">
+          <button onclick="saveToSlot('${slotId}')" class="tooltip-btn bg-blue-500 hover:bg-blue-600 text-white p-2 rounded-md" data-tooltip="Save"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M7.707 10.293a1 1 0 10-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 11.586V6a1 1 0 10-2 0v5.586L7.707 10.293zM5 4a1 1 0 011-1h8a1 1 0 011 1v1a1 1 0 110 2H6a1 1 0 110-2V4z" /></svg></button>
+          ${savedSlot ? `<button onclick="loadFromSlot('${slotId}')" class="tooltip-btn bg-green-500 hover:bg-green-600 text-white p-2 rounded-md" data-tooltip="Load"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg></button>` : ''}
+          ${savedSlot ? `<button onclick="deleteSlot('${slotId}')" class="tooltip-btn bg-red-500 hover:bg-red-600 text-white p-2 rounded-md" data-tooltip="Delete"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm4 0a1 1 0 012 0v6a1 1 0 11-2 0V8z" clip-rule="evenodd" /></svg></button>` : ''}
+        </div>
+      </div>
+    `;
+        savesListEl.innerHTML += slotHTML;
+      }
+    }
+
+    function saveToSlot(slotId) {
+      const allSaves = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY)) || {};
+      const slotName = document.getElementById(`slot-name-${slotId}`).value;
+      const dataToSave = {
+        attendanceData: document.getElementById('data-input').value,
+        targetPercent: document.getElementById('target-percent').value,
+        remainingTime: document.getElementById('remaining-time').value,
+        classesPerWeek: document.getElementById('classes-per-week').value,
+        // Add any other inputs you want to save here
+      };
+
+      allSaves[slotId] = {
+        name: slotName,
+        data: dataToSave,
+        timestamp: new Date().toISOString()
+      };
+
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(allSaves));
+      showToast(`✅ Saved to "${slotName}"`);
+      renderSavesList(); // Refresh the list to show updated timestamp and buttons
+    }
+
+    function loadFromSlot(slotId) {
+      const allSaves = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY)) || {};
+      const savedSlot = allSaves[slotId];
+      if (savedSlot && savedSlot.data) {
+        const data = savedSlot.data;
+        document.getElementById('data-input').value = data.attendanceData || '';
+        document.getElementById('target-percent').value = data.targetPercent || 65;
+        document.getElementById('remaining-time').value = data.remainingTime || 5;
+        document.getElementById('classes-per-week').value = data.classesPerWeek || 30;
+
+        calculateHours();
+        showToast(`✅ Loaded "${savedSlot.name}"`);
+        closeSavesModal();
+      } else {
+        showToast('❌ Error: Could not load data from this slot.');
+      }
+    }
+
+    function deleteSlot(slotId) {
+      if (confirm("Are you sure you want to delete this save slot?")) {
+        const allSaves = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY)) || {};
+        const slotName = allSaves[slotId]?.name || 'the slot';
+        delete allSaves[slotId];
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(allSaves));
+        showToast(`🗑️ Deleted "${slotName}"`);
+        renderSavesList(); // Refresh the list
+      }
+    }
+
+    /**
+     * Creates and downloads an .ics calendar file to remind the user to attend classes.
+     * @param {number} requiredClasses - The number of classes the user needs to attend.
+     */
+    function downloadCalendarReminder(requiredClasses) {
+      const eventTitle = `ATTENDANCE RECOVERY: Attend the next ${requiredClasses} classes!`;
+      const eventDescription = `Generated by The Attendance Alchemist. Prioritize attending these classes to meet your target percentage. Don't forget!`;
+
+      const today = new Date();
+      const tomorrow = new Date(today);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+
+      // Set the reminder for 9 AM tomorrow
+      const year = tomorrow.getFullYear();
+      const month = (tomorrow.getMonth() + 1).toString().padStart(2, '0');
+      const day = tomorrow.getDate().toString().padStart(2, '0');
+
+      // .ics format is YYYYMMDDTHHMMSS
+      const eventStartDate = `${year}${month}${day}T090000`;
+      const eventEndDate = `${year}${month}${day}T100000`; // 1-hour duration
+
+      const icsContent = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "BEGIN:VEVENT",
+        `URL:${document.URL}`,
+        `DTSTART;TZID=Asia/Kolkata:${eventStartDate}`,
+        `DTEND;TZID=Asia/Kolkata:${eventEndDate}`,
+        `SUMMARY:${eventTitle}`,
+        `DESCRIPTION:${eventDescription}`,
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\n");
+
+      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `attendance_recovery_plan.ics`;
+
+      // Append to body, click, and remove
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      showToast('✅ Calendar reminder downloaded!');
+    }
+  </script>
+</body>
+
+</html>

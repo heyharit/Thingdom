@@ -1,0 +1,1869 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Timeweaver - Local Timer App</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --background: 240 10% 3.9%;
+            --bg-primary: #0a0118;
+            --bg-secondary: #1a0b2e;
+            --glass-bg: rgba(28, 15, 45, 0.6);
+            --glass-border: rgba(139, 92, 246, 0.2);
+            --amber-500: #f59e0b;
+            --amber-400: #fbbf24;
+            --amber-600: #d97706;
+            --purple-500: #8b5cf6;
+            --purple-600: #7c3aed;
+            --emerald-500: #10b981;
+            --red-500: #ef4444;
+            --slate-100: #f1f5f9;
+            --slate-300: #cbd5e1;
+            --slate-400: #94a3b8;
+            --slate-500: #64748b;
+            --slate-600: #475569;
+            --slate-700: #334155;
+            --slate-800: #1e293b;
+            --slate-900: #0f172a;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: hsl(var(--background));
+            background-attachment: fixed;
+            color: var(--slate-300);
+            min-height: 100vh;
+            padding: 1.5rem;
+            padding-bottom: 200px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.1) 0%, transparent 50%);
+            animation: pulse 15s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 0.3;
+            }
+
+            50% {
+                transform: scale(1.1) rotate(180deg);
+                opacity: 0.5;
+            }
+        }
+
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .container {
+            max-width: 48rem;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        header a {
+            font-weight: 300;
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.666);
+        }
+
+        header a:hover {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--slate-100);
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 40px rgba(139, 92, 246, 0.3);
+        }
+
+        h1 .highlight {
+            background: linear-gradient(135deg, var(--amber-400) 0%, var(--amber-600) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .glass-card {
+            position: relative;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            box-shadow: 0 8px 32px rgba(139, 92, 246, 0.15);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 1;
+            transition: opacity 0.3s;
+        }
+
+        .glass-card:hover::after {
+            animation: flicker 1s infinite;
+        }
+
+        @keyframes flicker {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0;
+            }
+        }
+
+        /* We are removing the upload section as it requires a server-side
+          backend with API keys (like Google Vision) which is insecure
+          to run directly in the browser.
+        */
+        .upload-section {
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .upload-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: linear-gradient(135deg, var(--purple-600) 0%, var(--purple-500) 100%);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px rgba(139, 92, 246, 0.3);
+        }
+
+        .upload-label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(139, 92, 246, 0.4);
+        }
+
+        .upload-status {
+            margin-top: 0.65rem;
+            font-size: 0.875rem;
+            color: var(--slate-400);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            animation: fadeIn 0.6s ease-out 0.2s backwards;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--slate-100);
+        }
+
+        .clear-btn {
+            color: var(--slate-400);
+            font-size: 0.875rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .clear-btn:hover {
+            color: var(--red-500);
+        }
+
+        .bulk-actions {
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            animation: slideDown 0.4s ease-out;
+        }
+
+        .bulk-actions.hidden {
+            display: none;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+                max-height: 0;
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+                max-height: 100px;
+            }
+        }
+
+        .selection-count {
+            font-weight: 700;
+            color: var(--amber-400);
+            white-space: nowrap;
+        }
+
+        .reduce-input {
+            width: 5rem;
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid var(--slate-700);
+            border-radius: 0.5rem;
+            padding: 0.5rem;
+            color: var(--slate-100);
+            font-size: 0.875rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        .voice-section {
+            text-align: center;
+        }
+
+        .btn-secondary {
+            margin: 0.8rem auto;
+            background-color: transparent;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: white;
+            color: #212121;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--purple-600) 0%, var(--purple-500) 100%);
+            color: white;
+            box-shadow: 0 2px 8px rgba(139, 92, 246, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+        }
+
+        .icon {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+
+        .timers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .timer-card {
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .timer-card.finished {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .timer-card.selected {
+            border-color: var(--amber-500);
+            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3), 0 8px 24px rgba(245, 158, 11, 0.2);
+        }
+
+        .timer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .timer-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex: 1;
+        }
+
+        .timer-checkbox {
+            appearance: none;
+            width: 1.5rem;
+            height: 1.5rem;
+            background: rgba(71, 85, 105, 0.5);
+            border: 2px solid var(--slate-600);
+            border-radius: 0.375rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .timer-checkbox:checked {
+            background: var(--amber-500);
+            border-color: var(--amber-600);
+        }
+
+        .timer-checkbox:checked::after {
+            content: '';
+            position: absolute;
+            left: 0.375rem;
+            top: 0.125rem;
+            width: 0.375rem;
+            height: 0.75rem;
+            border: solid var(--slate-900);
+            border-width: 0 3px 3px 0;
+            transform: rotate(45deg);
+        }
+
+        .timer-name {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--slate-100);
+            margin-bottom: 0.25rem;
+        }
+
+        .timer-time {
+            font-size: 0.875rem;
+            color: var(--slate-400);
+        }
+
+        .timer-time.finished {
+            color: var(--emerald-500);
+            font-weight: 700;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: var(--slate-500);
+            cursor: pointer;
+            padding: 0.25rem;
+            transition: all 0.2s ease;
+            border-radius: 0.25rem;
+        }
+
+        .delete-btn:hover {
+            color: var(--red-500);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 0.5rem;
+            background: var(--slate-800);
+            border-radius: 0.25rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--amber-600) 0%, var(--amber-400) 100%);
+            transition: width 1s linear;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            from {
+                transform: translateX(-100%);
+            }
+
+            to {
+                transform: translateX(100%);
+            }
+        }
+
+        .quick-timers {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+            animation: fadeIn 0.6s ease-out 0.3s backwards;
+        }
+
+        .quick-btn {
+            background: linear-gradient(135deg, var(--amber-600) 0%, var(--amber-500) 100%);
+            color: var(--slate-900);
+            padding: 0.5rem 1.25rem;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+        }
+
+        .quick-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+        }
+
+        .input-section {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 1, 24, 0.95);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid var(--glass-border);
+            padding: 1.5rem;
+            z-index: 100;
+            box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .input-container {
+            max-width: 48rem;
+            margin: 0 auto;
+        }
+
+        .input-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .input-wrapper {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--amber-500);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+        }
+
+        .input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 0.875rem 1rem;
+            color: var(--slate-100);
+            font-size: 1rem;
+        }
+
+        .input:focus {
+            outline: none;
+        }
+
+        .input::placeholder {
+            color: var(--slate-500);
+        }
+
+        .input-btn {
+            background: transparent;
+            border: none;
+            color: var(--slate-500);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            display: flex;
+            transition: all 0.2s ease;
+        }
+
+        .input-btn:hover {
+            color: var(--amber-400);
+            background: rgba(245, 158, 11, 0.1);
+        }
+
+        .input-btn.hidden {
+            display: none;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, var(--amber-600) 0%, var(--amber-400) 100%);
+            color: var(--slate-900);
+            padding: 1rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4);
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.5);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .picker-wrapper {
+            margin-top: 1rem;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            position: relative;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        .picker-wrapper.hidden {
+            display: none;
+        }
+
+        .picker-column {
+            text-align: center;
+            position: relative;
+        }
+
+        .picker-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--slate-400);
+            margin-bottom: 0.75rem;
+        }
+
+        .picker {
+            height: 8rem;
+            overflow-y: auto;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+            scrollbar-width: none;
+        }
+
+        .picker::-webkit-scrollbar {
+            display: none;
+        }
+
+        .picker-item {
+            height: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            scroll-snap-align: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 1rem;
+            color: var(--slate-500);
+            cursor: pointer;
+        }
+
+        .picker-item.selected {
+            color: var(--amber-400);
+            font-weight: 700;
+            font-size: 1.5rem;
+            transform: scale(1.2);
+        }
+
+        .picker-column::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2.5rem;
+            transform: translateY(-50%);
+            background: rgba(245, 158, 11, 0.05);
+            border-top: 1px solid rgba(245, 158, 11, 0.2);
+            border-bottom: 1px solid rgba(245, 158, 11, 0.2);
+            pointer-events: none;
+            border-radius: 0.375rem;
+            margin-top: 0.75rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--slate-400);
+            font-size: 1.125rem;
+            grid-column: 1 / -1;
+        }
+
+        .btn-icon {
+            background: transparent;
+            color: var(--slate-400);
+            padding: 0.5rem;
+        }
+
+        .btn-icon:hover {
+            color: white;
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 1rem;
+                padding-bottom: 220px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .timers-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .input-row {
+                flex-direction: column;
+            }
+
+            .submit-btn {
+                width: 100%;
+            }
+
+            .bulk-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .delete-btn {
+                padding: 0.5rem;
+            }
+
+            .tab-btn {
+                padding: 0.75rem 1.25rem;
+            }
+        }
+
+        .tabs-container {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+
+        .tab-btn {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--slate-300);
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            background: rgba(139, 92, 246, 0.2);
+        }
+
+        .tab-btn.active {
+            background: var(--purple-600);
+            color: white;
+            font-weight: bold;
+            border-color: var(--purple-500);
+        }
+
+        .toggle-switch {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            color: var(--slate-400);
+            font-size: 0.875rem;
+        }
+
+        .toggle-checkbox {
+            appearance: none;
+            width: 36px;
+            height: 20px;
+            background: var(--slate-700);
+            border-radius: 10px;
+            position: relative;
+            transition: background-color 0.2s;
+        }
+
+        .toggle-checkbox::before {
+            content: '';
+            position: absolute;
+            left: 2px;
+            top: 2px;
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.2s;
+        }
+
+        .toggle-checkbox:checked {
+            background: var(--purple-600);
+        }
+
+        .toggle-checkbox:checked::before {
+            transform: translateX(16px);
+        }
+
+        .template-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--glass-bg);
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--glass-border);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .template-card:hover {
+            border-color: var(--amber-500);
+        }
+
+        .delete-template-btn {
+            color: var(--slate-500);
+            background-color: transparent;
+            border-radius: 0.8rem;
+            padding: 0 2px;
+            font-size: 1.2rem;
+        }
+
+        .delete-template-btn:hover {
+            color: var(--red-500);
+        }
+
+        @media (max-width: 768px) {
+            .glass-card {
+                backdrop-filter: none;
+                background: var(--glass-bg);
+            }
+
+            body::before {
+                display: none;
+            }
+
+            .progress-fill::after {
+                display: none;
+            }
+        }
+
+        /* Hide FAB on desktop, show on mobile */
+        #toggle-input-btn {
+            position: fixed;
+            bottom: 0.1rem;
+            right: 0.1rem;
+            background-color: transparent;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            padding: 0.7rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 999;
+            display: none;
+            cursor: pointer;
+        }
+
+        .rotate-90 {
+            transform: rotate(90deg);
+        }
+
+        /* Make sure all SVGs inside the toggle button transition smoothly */
+        #toggle-input-btn svg {
+            transition: transform 0.3s ease;
+        }
+
+        /* Only show FAB on small screens */
+        @media (max-width: 640px) {
+            #toggle-input-btn {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .input-section {
+                display: none;
+            }
+
+            .input-section.active {
+                display: block;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                /* background: var(--bg-glass, rgba(255, 255, 255, 0.95)); */
+                /* padding: 1rem; */
+                border-top-left-radius: 12px;
+                border-top-right-radius: 12px;
+                z-index: 998;
+                max-height: 90vh;
+                overflow-y: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1><span class="highlight">Time</span>weaver</h1>
+            <h4>(Local Version)</h4>
+        </header>
+
+        <!-- 
+          This section is hidden via CSS. 
+          It's removed because the screenshot upload feature requires a
+          secure server-side process (like your Python backend) to handle
+          API keys for Google Vision. It's insecure to do this 
+          from the client-side.
+        -->
+        <div class="upload-section glass-card" style="padding: 1rem;">
+            <label for="screenshot-upload" class="upload-label">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="icon">
+                    <path fill-rule="evenodd"
+                        d="M1 5.25A2.25 2.25 0 0 1 3.25 3h13.5A2.25 2.25 0 0 1 19 5.25v9.5A2.25 2.25 0 0 1 16.75 17H3.25A2.25 2.25 0 0 1 1 14.75v-9.5Zm1.5 5.81v3.69c0 .414.336.75.75.75h13.5a.75.75 0 0 0 .75-.75v-3.69l-2.72-2.72a.75.75 0 0 0-1.06 0L11 10l-2.22-2.22a.75.75 0 0 0-1.06 0L4.25 11.06l-1.75-1.75Z"
+                        clip-rule="evenodd" />
+                    <path d="M12.25 7.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0Z" />
+                </svg>
+                <span>Upload Screenshot</span>
+            </label>
+            <input type="file" id="screenshot-upload" accept="image/*" style="display: none;">
+            <p id="upload-status" class="upload-status hidden"></p>
+        </div>
+
+        <div class="voice-section">
+            <button id="voice-btn" class="btn btn-secondary" title="Speak timer">🎤 Speak</button>
+        </div>
+
+        <section style="margin-bottom: 2rem;">
+            <div class="section-header">
+                <!-- <h2 class="section-title">Active Timers</h2> -->
+                <label class="toggle-switch">
+                    <span>Show End Time</span>
+                    <input type="checkbox" id="end-time-toggle" class="toggle-checkbox">
+                </label>
+                <button id="clear-finished-btn" class="clear-btn" title="Remove all finished timers">Clear
+                    Finished</button>
+            </div>
+
+            <div id="tabs-container" class="tabs-container"></div>
+
+            <div id="bulk-actions" class="bulk-actions glass-card hidden">
+                <span id="selection-count" class="selection-count"></span>
+                <input type="text" id="adjust-minutes-input" class="reduce-input" placeholder="± Mins" inputmode="tel"
+                    value="-288" />
+                <button id="adjust-time-btn" class="btn btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.414-1.415L11 9.586V6z"
+                            clip-rule="evenodd" />
+                    </svg>
+                    Adjust
+                </button>
+
+                <div style="margin-left: auto; display: flex; gap: 0.5rem;">
+                    <button id="select-all-btn" class="btn btn-icon" title="Select All Active">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 20 20" fill="currentColor">
+                            <path
+                                d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a1 1 0 011-1h14a1 1 0 110 2H3a1 1 0 01-1-1zM2 15a1 1 0 011-1h14a1 1 0 110 2H3a1 1 0 01-1-1z" />
+                        </svg>
+                    </button>
+                    <button id="deselect-all-btn" class="btn btn-icon" title="Deselect All">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd"
+                                d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                                clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div id="timers" class="timers-grid"></div>
+        </section>
+
+        <section style="margin-bottom: 2rem;">
+            <div class="section-header">
+                <h2 class="section-title">Templates</h2>
+            </div>
+            <div id="templates-container" class="timers-grid" style="grid-template-columns: 1fr;"></div>
+        </section>
+    </div>
+
+    <div class="input-section">
+        <div class="input-container">
+            <form id="add-timer-form" class="input-form">
+                <div class="input-row" style="gap: 1rem;">
+                    <div class="input-wrapper" style="flex: 1;">
+                        <input type="text" id="name-input" class="input" placeholder="What are you timing?" required
+                            autocomplete="off" />
+                        <button type="button" id="clear-name-btn" class="input-btn hidden">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="icon"
+                                viewBox="0 0 20 20">
+                                <path
+                                    d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="input-wrapper" style="width: 150px;">
+                        <input type="text" id="category-input" class="input" placeholder="Category"
+                            autocomplete="off" />
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="input-wrapper" style="flex: 1;">
+                        <input type="text" id="duration-input" class="input" placeholder="e.g., 1h 30m or 45" required
+                            autocomplete="off" inputmode="decimal" />
+                        <button type="button" id="toggle-picker-btn" class="input-btn">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="icon"
+                                viewBox="0 0 20 20">
+                                <path fill-rule="evenodd"
+                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm.75-13a.75.75 0 00-1.5 0v5c0 .414.336.75.75.75h4a.75.75 0 000-1.5h-3.25V5z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                    </div>
+                    <button type="submit" id="submit-btn" class="submit-btn">
+                        <svg id="submit-icon" xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="icon"
+                            viewBox="0 0 20 20">
+                            <path
+                                d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
+                        </svg>
+                        <svg id="submit-spinner" class="icon spinner" style="display: none;"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                            </circle>
+                            <path class="opacity-75" fill="currentColor"
+                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                            </path>
+                        </svg>
+                    </button>
+                </div>
+                <div style="display: flex; gap: 1.5rem; color: var(--slate-400); font-size: 0.875rem;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <input type="checkbox" id="repeat-toggle"> Repeat
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <input type="checkbox" id="save-template-toggle"> Save (Template)
+                    </label>
+                </div>
+            </form>
+
+            <div id="picker-container" class="picker-wrapper glass-card hidden">
+                <div class="picker-column">
+                    <div class="picker-label">Days</div>
+                    <div id="days-picker" class="picker"></div>
+                </div>
+                <div class="picker-column">
+                    <div class="picker-label">Hours</div>
+                    <div id="hours-picker" class="picker"></div>
+                </div>
+                <div class="picker-column">
+                    <div class="picker-label">Minutes</div>
+                    <div id="minutes-picker" class="picker"></div>
+                </div>
+            </div>
+        </div>
+        <!-- Floating button -->
+
+    </div>
+    <button id="toggle-input-btn" class="fab" aria-label="Toggle Input">
+        <svg height="40px" width="40px" version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg"
+            xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 511.999 511.999" xml:space="preserve"
+            fill="#000000">
+            <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+            <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+            <g id="SVGRepo_iconCarrier">
+                <path style="fill:#EE8700;"
+                    d="M299.3,164.566l6.602,323.094c0.188,9.181-7.203,16.724-16.386,16.724h-62.14 c-9.183,0-16.574-7.543-16.386-16.724l6.602-323.095l2.64-129.208l0.239-11.691c0.183-8.919,7.465-16.054,16.387-16.054h43.179 c8.921,0,16.203,7.135,16.386,16.054l0.239,11.691L299.3,164.566z">
+                </path>
+                <path style="opacity:0.53;fill:#AA6100;enable-background:new ;"
+                    d="M299.278,164.566l-2.64-129.209l-0.238-11.691 c-0.173-8.45-6.72-15.287-14.994-15.985l0.044,2.15l2.64,129.209l6.602,323.094c0.188,9.181-7.203,16.724-16.386,16.724h-62.14 c-0.343,0-0.678-0.031-1.016-0.052l-0.181,8.854c-0.188,9.181,7.203,16.724,16.386,16.724h62.14c9.183,0,16.574-7.543,16.386-16.724 L299.278,164.566z">
+                </path>
+                <path style="fill:#3E3B43;"
+                    d="M391.957,160.07c0,2.484-2.013,4.496-4.496,4.496H299.3h-84.102h-70.341 c-1.241,0-2.428-0.514-3.277-1.418l-46.923-49.955c-6.986-7.437-6.986-19.024,0-26.462l46.925-49.955 c0.85-0.904,2.036-1.418,3.277-1.418h75.373h76.43h90.801c2.484,0,4.496,2.013,4.496,4.496V160.07H391.957z">
+                </path>
+                <path style="opacity:0.29;enable-background:new ;"
+                    d="M141.569,163.025c0.854,0.978,2.089,1.54,3.388,1.54h70.242h84.102h88.161 c2.484,0,4.496-2.013,4.496-4.496V39.854c0-2.484-2.013-4.496-4.496-4.496h-13.528v83.365c0,13.911-11.277,25.187-25.187,25.187 h-67.47h-84.102h-72.286L141.569,163.025z">
+                </path>
+                <path style="fill:#3E3B43;"
+                    d="M418.878,138.315h-26.92V52.053h26.92c2.037,0,3.689,1.651,3.689,3.689v78.884 C422.567,136.664,420.915,138.315,418.878,138.315z">
+                </path>
+                <path style="opacity:0.38;enable-background:new ;"
+                    d="M269.61,164.141l78.506-128.782H243.788l-74.339,121.945 c-1.827,2.996,0.33,6.837,3.84,6.837H269.61z">
+                </path>
+                <polygon style="opacity:0.38;enable-background:new ;"
+                    points="414.581,138.315 391.957,138.315 391.957,52.053 407.263,52.053 "></polygon>
+                <path
+                    d="M422.567,44.441h-22.996v-9.083c0-4.205-3.407-7.613-7.612-7.613h-87.84l-0.086-4.233C303.768,10.548,293.003,0,280.035,0 h-43.179c-12.967,0-23.732,10.548-23.998,23.511l-0.086,4.234h-69.859c-2.101,0-4.11,0.869-5.548,2.4L89.108,81.519 c-9.715,10.341-9.715,26.543,0,36.885l48.256,51.373c1.438,1.532,3.447,2.4,5.548,2.4h66.909l-5.544,271.317 c-0.585,6.369-0.904,12.881-0.904,19.545c0,0.901,0.164,1.762,0.453,2.565l-0.448,21.9c-0.133,6.503,2.301,12.643,6.852,17.289 c4.551,4.646,10.64,7.204,17.144,7.204h47.376c0.009,0,0.017,0.002,0.026,0.002c0.014,0,0.028-0.002,0.043-0.002h14.694 c6.504,0,12.593-2.559,17.145-7.204c4.552-4.646,6.985-10.785,6.852-17.289l-5.746-281.197c0-0.01,0-0.019-0.001-0.029 l-0.696-34.101h84.889c4.205,0,7.612-3.407,7.612-7.613v-18.638h22.996c4.205,0,7.612-3.407,7.612-7.613v-86.26 C430.179,47.849,426.771,44.441,422.567,44.441z M254.743,188.178c0,7.417-6.033,13.45-13.45,13.45 c-7.416,0-13.449-6.033-13.449-13.45c0-7.416,6.033-13.449,13.449-13.449C248.709,174.729,254.743,180.764,254.743,188.178z M217.668,156.954c-0.026,0-0.053-0.001-0.079-0.001c-0.007,0-0.013,0.001-0.02,0.001h-38.99L248.062,42.97h86.497l-69.484,113.984 H217.668z M228.08,23.823c0.097-4.741,4.034-8.598,8.776-8.598h43.179c4.742,0,8.678,3.857,8.776,8.598l0.08,3.922h-60.89 L228.08,23.823z M100.205,107.981c-4.223-4.497-4.223-11.541,0-16.038l46.002-48.973h84.025l-69.485,113.984h-14.541 L100.205,107.981z M222.693,287.522c7.415-2.128,20.867-6.657,35.001-14.711c15.075-8.591,27.025-19.011,35.573-30.888l0.743,36.347 c-18.621,16.29-52.515,50.652-73.164,99.707L222.693,287.522z M221.106,494.138c-1.665-1.699-2.554-3.944-2.505-6.322l0.888-43.448 c6.566-69.43,48.373-120.129,74.937-145.793l0.224,10.965c-3.805,6.787-16.58,30.762-26.318,63.141 c-13.771,45.793-15.191,88.417-4.251,124.092h-36.704C224.997,496.773,222.771,495.837,221.106,494.138z M295.784,494.138 c-1.665,1.699-3.891,2.635-6.27,2.635h-9.42c-14.574-42.11-6.715-87.869,2.711-119.357c3.91-13.059,8.393-24.771,12.527-34.419 l2.959,144.818C298.34,490.194,297.45,492.439,295.784,494.138z M292.532,205.918c-7.323,40.715-50.194,59.201-69.51,65.544 l1.231-60.238c4.767,3.534,10.664,5.629,17.041,5.629c15.812,0,28.675-12.863,28.675-28.675c0-5.921-1.804-11.427-4.89-16h26.766 L292.532,205.918z M384.345,156.954H282.908L352.392,42.97h31.953v9.083v86.261V156.954z M414.954,130.703h-15.383V59.666h15.383 V130.703z">
+                </path>
+            </g>
+        </svg>
+    </button>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- STATE ---
+            let timersState = [];
+            let selectedTimerIds = [];
+            let selectedTime = { days: 0, hours: 0, minutes: 0 };
+            let countdownInterval;
+            let currentCategory = 'All';
+            let showEndTime = false;
+            let savedTemplates = [];
+
+            // --- LOCALSTORAGE KEYS ---
+            const TIMERS_KEY = 'timeweaver_timers_v2';
+            const TEMPLATES_KEY = 'timeweaver_templates_v2';
+
+            // --- DOM ELEMENTS ---
+            const elements = {
+                timers: document.getElementById('timers'),
+                form: document.getElementById('add-timer-form'),
+                nameInput: document.getElementById('name-input'),
+                durationInput: document.getElementById('duration-input'),
+                togglePickerBtn: document.getElementById('toggle-picker-btn'),
+                pickerContainer: document.getElementById('picker-container'),
+                clearNameBtn: document.getElementById('clear-name-btn'),
+                submitBtn: document.getElementById('submit-btn'),
+                submitIcon: document.getElementById('submit-icon'),
+                submitSpinner: document.getElementById('submit-spinner'),
+                tabsContainer: document.getElementById('tabs-container'),
+                templatesContainer: document.getElementById('templates-container'),
+                endTimeToggle: document.getElementById('end-time-toggle'),
+                categoryInput: document.getElementById('category-input'),
+                repeatToggle: document.getElementById('repeat-toggle'),
+                saveTemplateToggle: document.getElementById('save-template-toggle'),
+                clearFinishedBtn: document.getElementById('clear-finished-btn'),
+                bulkActions: document.getElementById('bulk-actions'),
+                adjustMinutesInput: document.getElementById('adjust-minutes-input'),
+                adjustTimeBtn: document.getElementById('adjust-time-btn'),
+                selectionCount: document.getElementById('selection-count'),
+                selectAllBtn: document.getElementById('select-all-btn'),
+                deselectAllBtn: document.getElementById('deselect-all-btn'),
+                toggleBtn: document.getElementById('toggle-input-btn'),
+                inputSection: document.querySelector('.input-section'),
+                pickers: {
+                    days: document.getElementById('days-picker'),
+                    hours: document.getElementById('hours-picker'),
+                    minutes: document.getElementById('minutes-picker')
+                }
+            };
+
+            // --- LOCALSTORAGE (DATABASE) FUNCTIONS ---
+            function getTimersFromStorage() {
+                try {
+                    const timersJson = localStorage.getItem(TIMERS_KEY);
+                    if (!timersJson) return [];
+                    const timers = JSON.parse(timersJson);
+                    // Add client-side 'remaining_seconds' property for accurate countdowns
+                    const now = Date.now();
+                    return timers.map(timer => ({
+                        ...timer,
+                        remaining_seconds: Math.round((timer.endTime - now) / 1000)
+                    })).sort((a, b) => a.endTime - b.endTime);
+                } catch (err) {
+                    console.error("Failed to load timers from localStorage:", err);
+                    return [];
+                }
+            }
+
+            function saveTimersToStorage() {
+                try {
+                    // Don't save the temporary 'remaining_seconds'
+                    const timersToSave = timersState.map(t => {
+                        const { remaining_seconds, ...timerToSave } = t;
+                        return timerToSave;
+                    });
+                    localStorage.setItem(TIMERS_KEY, JSON.stringify(timersToSave));
+                } catch (err) {
+                    console.error("Failed to save timers to localStorage:", err);
+                }
+            }
+
+            function getTemplatesFromStorage() {
+                try {
+                    const templatesJson = localStorage.getItem(TEMPLATES_KEY);
+                    return templatesJson ? JSON.parse(templatesJson) : [];
+                } catch (err) {
+                    console.error("Failed to load templates from localStorage:", err);
+                    return [];
+                }
+            }
+
+            function saveTemplatesToStorage() {
+                try {
+                    localStorage.setItem(TEMPLATES_KEY, JSON.stringify(savedTemplates));
+                } catch (err) {
+                    console.error("Failed to save templates to localStorage:", err);
+                }
+            }
+
+
+            // --- MAIN REFRESH & RENDER ---
+
+            function refreshAllTimers() {
+                if (countdownInterval) clearInterval(countdownInterval);
+                timersState = getTimersFromStorage();
+                selectedTimerIds = [];
+                renderTabs();
+                renderTimers();
+                updateBulkActionsUI();
+                startCountdown();
+            }
+
+            function renderTabs() {
+                const categories = ['All', ...new Set(timersState.map(t => t.category))];
+                elements.tabsContainer.innerHTML = categories.map(cat =>
+                    `<button class="tab-btn ${cat === currentCategory ? 'active' : ''}" data-category="${cat}">${cat}</button>`
+                ).join('');
+            }
+
+            function updateBodyPadding() {
+                if (!elements.inputSection) return;
+                const inputHeight = elements.inputSection.offsetHeight;
+                document.body.style.paddingBottom = `${inputHeight + 20}px`; // Add 20px extra space
+            }
+
+            function renderTemplates() {
+                if (savedTemplates.length === 0) {
+                    elements.templatesContainer.innerHTML = `<div style="color: var(--slate-500); font-size: 0.875rem;">Save timers as templates for quick access.</div>`;
+                    return;
+                }
+                elements.templatesContainer.innerHTML = savedTemplates.map((template) => `
+            <div class="template-card" data-id="${template.id}" data-name="${template.name}" data-duration="${template.duration}" data-category="${template.category || ''}">
+                <div>
+                    <div style="font-weight: bold;">${template.name} <span style="font-size: 0.8rem; color: var(--slate-400);">(${template.category || 'General'})</span></div>
+                    <div style="font-size: 0.8rem; color: var(--slate-400);">${template.duration}</div>
+                </div>
+                <button class="delete-template-btn" data-id="${template.id}">✖</button>
+            </div>
+        `).join('');
+            }
+
+            function renderTimers() {
+                if (!elements.timers) return;
+
+                const timersToDisplay = currentCategory === 'All'
+                    ? timersState
+                    : timersState.filter(timer => timer.category === currentCategory);
+
+                if (timersToDisplay.length === 0) {
+                    elements.timers.innerHTML = currentCategory === 'All'
+                        ? '<div class="empty-state">No active timers. Add one below!</div>'
+                        : `<div class="empty-state">No timers found in the '${currentCategory}' category.</div>`;
+                    return;
+                }
+
+                elements.timers.innerHTML = timersToDisplay.map(timer => {
+                    const isDone = timer.remaining_seconds <= 0;
+                    const isSelected = selectedTimerIds.includes(timer.id);
+                    const total = timer.total_seconds || 1;
+                    const percent = isDone ? 0 : Math.max(0, Math.min(100, (timer.remaining_seconds / total) * 100));
+
+                    return `
+                <div id="timer-${timer.id}" class="timer-card glass-card ${isDone ? 'finished' : ''} ${isSelected ? 'selected' : ''}" data-id="${timer.id}">
+                    <div class="timer-header">
+                        <div class="timer-info">
+                            <input type="checkbox" class="timer-checkbox" ${isSelected ? 'checked' : ''} ${isDone ? 'disabled' : ''} data-id="${timer.id}" style="pointer-events: none;"/>
+                            <div class="timer-content">
+                                <div class="timer-name">${timer.name}</div>
+                                <div class="timer-time font-mono ${isDone ? 'finished' : ''}">${formatDisplayTime(timer)}</div>
+                            </div>
+                        </div>
+                        <button class="delete-btn" data-id="${timer.id}">✖</button>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${percent}%"></div>
+                    </div>
+                </div>
+            `;
+                }).join('');
+            }
+
+            function startCountdown() {
+                if (countdownInterval) clearInterval(countdownInterval);
+                countdownInterval = setInterval(() => {
+                    const now = Date.now();
+                    let hasFinished = false;
+                    timersState.forEach(timer => {
+                        if (timer.remaining_seconds > 0) {
+                            const newRemaining = Math.round((timer.endTime - now) / 1000);
+                            if (newRemaining !== timer.remaining_seconds) {
+                                timer.remaining_seconds = Math.max(0, newRemaining);
+                                updateTimerDisplay(timer);
+
+                                if (timer.remaining_seconds <= 0 && timer.is_repeating) {
+                                    hasFinished = true;
+                                }
+                            }
+                        }
+                    });
+                    if (hasFinished) {
+                        // A repeating timer finished, create the new one
+                        handleRepeatingTimers();
+                        saveTimersToStorage();
+                        refreshAllTimers(); // Full refresh to show the new timer
+                    }
+                }, 1000);
+            }
+
+            function handleRepeatingTimers() {
+                const now = Date.now();
+                timersState.forEach(timer => {
+                    if (timer.is_repeating && timer.remaining_seconds <= 0 && !timer.cleared_by_user) {
+                        // Mark this one as "cleared" so it doesn't repeat again
+                        timer.cleared_by_user = true;
+                        timer.notified = true;
+
+                        // Create the new one
+                        const newStartTime = now;
+                        const newEndTime = newStartTime + (timer.duration_seconds * 1000);
+
+                        const newTimer = {
+                            ...timer,
+                            id: Date.now(), // New unique ID
+                            startTime: newStartTime,
+                            endTime: newEndTime,
+                            notified: false,
+                            cleared_by_user: false,
+                            remaining_seconds: timer.duration_seconds
+                        };
+                        timersState.unshift(newTimer);
+                    }
+                });
+            }
+
+
+            function formatDisplayTime(timer) {
+                if (showEndTime && timer.remaining_seconds > 0) {
+                    const endDate = new Date(timer.endTime);
+                    const today = new Date();
+                    const tomorrow = new Date();
+                    tomorrow.setDate(today.getDate() + 1);
+                    const timeString = endDate.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+                    if (endDate.toDateString() === today.toDateString()) return `Today at ${timeString}`;
+                    if (endDate.toDateString() === tomorrow.toDateString()) return `Tomorrow at ${timeString}`;
+                    return endDate.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ` at ${timeString}`;
+                }
+                const sec = timer.remaining_seconds;
+                if (sec <= 0) return '✅ Finished!';
+                const d = Math.floor(sec / 86400); const h = Math.floor((sec % 86400) / 3600); const m = Math.floor((sec % 3600) / 60); const s = sec % 60;
+                return `${d}d ${h}h ${m}m ${s}s`;
+            }
+
+            // --- UI & HELPER FUNCTIONS ---
+
+            // This regex is simplified. It tries 'd', 'h', 'm' formats.
+            // If just a number is given, it assumes minutes.
+            function parseSmartDuration(str) {
+                const clean = str.trim().toLowerCase();
+                if (/^\d+$/.test(clean)) {
+                    return parseInt(clean, 10) * 60; // Total seconds
+                }
+
+                let totalSeconds = 0;
+                const d_match = clean.match(/(\d+)\s*d/);
+                const h_match = clean.match(/(\d+)\s*h/);
+                const m_match = clean.match(/(\d+)\s*m/);
+
+                if (d_match) totalSeconds += parseInt(d_match[1], 10) * 86400;
+                if (h_match) totalSeconds += parseInt(h_match[1], 10) * 3600;
+                if (m_match) totalSeconds += parseInt(m_match[1], 10) * 60;
+
+                if (totalSeconds === 0) {
+                    // Fallback for "1h30m" without spaces
+                    const fullMatch = clean.match(/(\d+d)?(\d+h)?(\d+m)?/);
+                    if (fullMatch) {
+                        const d = (fullMatch[1] || '0d').slice(0, -1);
+                        const h = (fullMatch[2] || '0h').slice(0, -1);
+                        const m = (fullMatch[3] || '0m').slice(0, -1);
+                        totalSeconds = (parseInt(d) * 86400) + (parseInt(h) * 3600) + (parseInt(m) * 60);
+                    }
+                }
+
+                if (totalSeconds === 0) {
+                    throw new Error("Invalid duration format. Use '1d 2h 3m', '45m', or '45'.");
+                }
+
+                return totalSeconds;
+            }
+
+            function updateBulkActionsUI() {
+                if (selectedTimerIds.length > 0) {
+                    elements.selectionCount.textContent = `${selectedTimerIds.length} selected`;
+                    elements.bulkActions.classList.remove('hidden');
+                } else {
+                    elements.bulkActions.classList.add('hidden');
+                }
+            }
+
+            function updateTimerDisplay(timer) {
+                const card = document.getElementById(`timer-${timer.id}`);
+                if (!card) return;
+                const timeElement = card.querySelector('.timer-time');
+                const progressFill = card.querySelector('.progress-fill');
+
+                timeElement.textContent = formatDisplayTime(timer);
+
+                const total = timer.total_seconds || 1;
+                const percent = Math.max(0, (timer.remaining_seconds / total) * 100);
+                progressFill.style.width = `${percent}%`;
+
+                if (timer.remaining_seconds <= 0 && !card.classList.contains('finished')) {
+                    card.classList.add('finished');
+                    timeElement.classList.add('finished');
+                    card.querySelector('.timer-checkbox').disabled = true;
+
+                    // This part is client-side, so we just play a sound or flash title
+                    // The "handleRepeatingTimers" will catch this in the main loop
+                    // For now, just update the favicon
+                }
+                updateFavicon();
+            }
+
+            function updateFavicon() {
+                const link = document.querySelector("link[rel~='icon']") || document.createElement('link');
+                const activeTimers = timersState.filter(t => t.remaining_seconds > 0);
+
+                if (!activeTimers.length) {
+                    link.href = 'data:image/x-icon;,'; // Reset to blank favicon
+                    return;
+                }
+
+                const shortestTimer = activeTimers.sort((a, b) => a.remaining_seconds - b.remaining_seconds)[0];
+                const sec = shortestTimer.remaining_seconds;
+
+                let displayText = "!";
+                let fontSize = 'bold 38px "JetBrains Mono"';
+
+                if (sec <= 0) {
+                    displayText = '✅';
+                } else if (sec < 3600) {
+                    displayText = Math.round(sec / 60).toString();
+                } else if (sec < 86400) {
+                    displayText = `${Math.round(sec / 3600)}h`;
+                    fontSize = 'bold 37px "JetBrains Mono"';
+                } else {
+                    displayText = `${Math.round(sec / 86400)}d`;
+                    fontSize = 'bold 37px "JetBrains Mono"';
+                }
+
+                const canvas = document.createElement('canvas');
+                canvas.width = 64;
+                canvas.height = 64;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#7c3aed';
+                ctx.fillRect(0, 0, 64, 64);
+                ctx.fillStyle = 'white';
+                ctx.font = fontSize;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(displayText, 32, 34);
+
+                link.type = 'image/x-icon';
+                link.rel = 'shortcut icon';
+                link.href = canvas.toDataURL("image/x-icon");
+                if (!link.parentNode) document.head.appendChild(link);
+            }
+
+            function toggleSelection(timerId) {
+                const timer = timersState.find(t => t.id === timerId);
+                if (!timer || timer.remaining_seconds <= 0) return;
+                const card = document.getElementById(`timer-${timerId}`);
+                const checkbox = card.querySelector('.timer-checkbox');
+                const index = selectedTimerIds.indexOf(timerId);
+                if (index > -1) {
+                    selectedTimerIds.splice(index, 1);
+                    if (card) card.classList.remove('selected');
+                    if (checkbox) checkbox.checked = false;
+                } else {
+                    selectedTimerIds.push(timerId);
+                    if (card) card.classList.add('selected');
+                    if (checkbox) checkbox.checked = true;
+                }
+                updateBulkActionsUI();
+            }
+
+            // --- EVENT LISTENERS ---
+
+            elements.toggleBtn.addEventListener('click', () => {
+                elements.inputSection.classList.toggle('active');
+                const iconSVG = elements.toggleBtn.querySelector('svg');
+                if (elements.inputSection.classList.contains('active')) {
+                    iconSVG?.classList.add('rotate-90');
+                } else {
+                    iconSVG?.classList.remove('rotate-90');
+                }
+            });
+
+
+            elements.form.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const name = elements.nameInput.value.trim();
+                const rawDuration = elements.durationInput.value.trim();
+                const category = elements.categoryInput ? elements.categoryInput.value.trim() : 'General';
+                const isRepeating = elements.repeatToggle.checked;
+                const shouldSaveTemplate = elements.saveTemplateToggle.checked;
+
+                if (!name || !rawDuration) {
+                    return; // Or show a simple client-side error
+                }
+
+                try {
+                    const durationInSeconds = parseSmartDuration(rawDuration);
+                    if (durationInSeconds <= 0) throw new Error("Duration must be positive.");
+
+                    const now = Date.now();
+                    const newTimer = {
+                        id: now,
+                        name: name,
+                        category: category || 'General',
+                        startTime: now,
+                        endTime: now + (durationInSeconds * 1000),
+                        notified: false,
+                        cleared_by_user: false,
+                        is_repeating: isRepeating,
+                        duration_seconds: durationInSeconds,
+                        total_seconds: durationInSeconds
+                    };
+
+                    timersState.unshift(newTimer);
+                    saveTimersToStorage();
+
+                    if (shouldSaveTemplate) {
+                        const newTemplate = {
+                            id: Date.now(),
+                            name: name,
+                            duration: rawDuration,
+                            category: category || 'General'
+                        };
+                        savedTemplates.unshift(newTemplate);
+                        saveTemplatesToStorage();
+                        renderTemplates();
+                    }
+
+                    elements.form.reset();
+                    elements.pickerContainer.classList.add('hidden');
+                    elements.clearNameBtn.classList.add('hidden');
+                    elements.nameInput.focus();
+
+                    refreshAllTimers(); // Refresh UI
+
+                } catch (error) {
+                    console.error("Failed to add timer:", error);
+                    // You could show this error in the UI
+                }
+            });
+
+            elements.tabsContainer.addEventListener('click', e => {
+                if (e.target.classList.contains('tab-btn')) {
+                    currentCategory = e.target.dataset.category;
+                    renderTabs();
+                    renderTimers();
+                }
+            });
+
+            elements.endTimeToggle.addEventListener('change', e => {
+                showEndTime = e.target.checked;
+                renderTimers();
+            });
+
+            elements.templatesContainer.addEventListener('click', e => {
+                const templateCard = e.target.closest('.template-card');
+                if (!templateCard) return;
+
+                const templateId = parseInt(templateCard.dataset.id, 10);
+
+                if (e.target.classList.contains('delete-template-btn')) {
+                    if (confirm("Delete this template?")) {
+                        savedTemplates = savedTemplates.filter(t => t.id !== templateId);
+                        saveTemplatesToStorage();
+                        renderTemplates();
+                    }
+                } else {
+                    elements.nameInput.value = templateCard.dataset.name;
+                    elements.durationInput.value = templateCard.dataset.duration;
+                    elements.categoryInput.value = templateCard.dataset.category || '';
+                }
+            });
+
+            elements.timers.addEventListener('click', e => {
+                const card = e.target.closest('.timer-card');
+                if (!card) return;
+
+                const timerId = parseInt(card.dataset.id, 10);
+
+                if (e.target.closest('.delete-btn')) {
+                    const timer = timersState.find(t => t.id === timerId);
+                    if (timer && timer.remaining_seconds > 0) {
+                        if (confirm(`Are you sure you want to delete the active timer "${timer.name}"?`)) {
+                            timersState = timersState.filter(t => t.id !== timerId);
+                            saveTimersToStorage();
+                            refreshAllTimers();
+                        }
+                    } else if (timer) {
+                        // This is a "finished" timer, so just clear it
+                        timersState = timersState.filter(t => t.id !== timerId);
+                        saveTimersToStorage();
+                        refreshAllTimers();
+                    }
+                } else {
+                    toggleSelection(timerId);
+                }
+            });
+
+            elements.clearFinishedBtn.addEventListener('click', () => {
+                const finishedCount = timersState.filter(t => t.remaining_seconds <= 0).length;
+                if (finishedCount === 0) return;
+
+                if (confirm(`Clear ${finishedCount} finished timer(s)?`)) {
+                    timersState = timersState.filter(t => t.remaining_seconds > 0 || t.is_repeating);
+                    // Mark remaining finished repeating timers as cleared
+                    timersState.forEach(t => {
+                        if (t.remaining_seconds <= 0 && t.is_repeating) {
+                            t.cleared_by_user = true;
+                        }
+                    });
+                    selectedTimerIds = [];
+                    saveTimersToStorage();
+                    refreshAllTimers();
+                }
+            });
+
+            elements.adjustTimeBtn.addEventListener('click', () => {
+                const rawValue = elements.adjustMinutesInput.value.trim();
+                if (!/^[+-]?\d+$/.test(rawValue)) {
+                    alert('Please enter a valid number (e.g., 10, -10, +10)');
+                    return;
+                }
+                let minutes = parseInt(rawValue, 10);
+                if (isNaN(minutes)) {
+                    alert('Invalid number format.');
+                    return;
+                }
+                if (!rawValue.startsWith('+') && !rawValue.startsWith('-')) {
+                    minutes = -Math.abs(minutes);
+                }
+
+                if (selectedTimerIds.length === 0) return;
+                const secondsToAdjust = minutes * 60 * 1000; // milliseconds
+
+                timersState.forEach(timer => {
+                    if (selectedTimerIds.includes(timer.id)) {
+                        if (timer.remaining_seconds > 0) {
+                            timer.endTime += secondsToAdjust;
+                        }
+                    }
+                });
+
+                saveTimersToStorage();
+                elements.adjustMinutesInput.value = '-288';
+                selectedTimerIds = [];
+                refreshAllTimers();
+            });
+
+            function selectAll() {
+                const activeTimers = timersState.filter(t =>
+                    t.remaining_seconds > 0 &&
+                    (currentCategory === 'All' || t.category === currentCategory)
+                );
+                selectedTimerIds = activeTimers.map(t => t.id);
+                updateBulkActionsUI();
+                renderTimers();
+            }
+
+
+            elements.selectAllBtn.addEventListener('click', selectAll);
+
+            elements.deselectAllBtn.addEventListener('click', () => {
+                selectedTimerIds = [];
+                updateBulkActionsUI();
+                renderTimers();
+            });
+
+            document.querySelectorAll('.quick-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    elements.nameInput.value = btn.dataset.name;
+                    elements.durationInput.value = btn.dataset.duration;
+                    elements.clearNameBtn.classList.remove('hidden');
+                });
+            });
+
+            elements.togglePickerBtn.addEventListener('click', () => {
+                elements.pickerContainer.classList.toggle('hidden');
+                setTimeout(updateBodyPadding, 50);
+            });
+
+            elements.nameInput.addEventListener('input', () => {
+                elements.clearNameBtn.classList.toggle('hidden', !elements.nameInput.value);
+            });
+
+            elements.clearNameBtn.addEventListener('click', () => {
+                elements.nameInput.value = '';
+                elements.nameInput.focus();
+                elements.clearNameBtn.classList.add('hidden');
+            });
+
+            // --- Picker Logic ---
+            function populatePickers() {
+                const padding = '<div style="height: 3rem;"></div>';
+                for (const unit in elements.pickers) {
+                    const limit = unit === 'days' ? 30 : unit === 'hours' ? 23 : 59;
+                    let html = padding;
+                    for (let i = 0; i <= limit; i++) { html += `<div class="picker-item">${i}</div>`; }
+                    html += padding;
+                    elements.pickers[unit].innerHTML = html;
+                }
+            }
+
+            function setupPickerListeners() {
+                for (const unit in elements.pickers) {
+                    let scrollTimeout;
+                    elements.pickers[unit].addEventListener('scroll', () => {
+                        clearTimeout(scrollTimeout);
+                        scrollTimeout = setTimeout(() => {
+                            const picker = elements.pickers[unit];
+                            const rect = picker.getBoundingClientRect();
+                            const center = rect.top + rect.height / 2;
+                            let closest = null;
+                            let minDist = Infinity;
+                            Array.from(picker.children).forEach(item => {
+                                const itemRect = item.getBoundingClientRect();
+                                const dist = Math.abs(center - (itemRect.top + itemRect.height / 2));
+                                if (dist < minDist) { minDist = dist; closest = item; }
+                            });
+                            if (closest) {
+                                Array.from(picker.children).forEach(c => c.classList.remove('selected'));
+                                closest.classList.add('selected');
+                                selectedTime[unit] = parseInt(closest.textContent);
+                                elements.durationInput.value = `${selectedTime.days}d ${selectedTime.hours}h ${selectedTime.minutes}m`;
+                            }
+                        }, 150);
+                    });
+                }
+            }
+
+            // --- Voice Recognition Setup ---
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            let recognition;
+            if (SpeechRecognition) {
+                recognition = new SpeechRecognition();
+                recognition.lang = 'en-US';
+                recognition.interimResults = false;
+                recognition.maxAlternatives = 1;
+            }
+
+            function startVoiceCommand() {
+                if (!recognition) return;
+                recognition.start();
+                elements.nameInput.placeholder = "🎙️ Listening...";
+            }
+
+            if (recognition) {
+                recognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript.toLowerCase().trim();
+                    console.log('[Voice Command]:', transcript);
+
+                    elements.nameInput.placeholder = "⏳ Processing voice...";
+
+                    const isRepeating = /(repeat(ing)?|again|every\s+\w+)/.test(transcript);
+                    const categoryMatch = transcript.match(/category\s+([a-zA-Z0-9]+)/);
+                    const category = categoryMatch ? categoryMatch[1].trim() : 'General';
+
+                    const durationRegex = /(\d+\s*(?:day|d|days|hour|hours|h|minute|minutes|min|m)s?)/g;
+                    const durationParts = transcript.match(durationRegex);
+
+                    let rawDuration = null;
+                    if (durationParts && durationParts.length > 0) {
+                        rawDuration = durationParts.join(' ');
+                    }
+
+                    let name = transcript;
+                    if (durationParts) {
+                        durationParts.forEach(part => { name = name.replace(part, ''); });
+                    }
+                    if (categoryMatch) {
+                        name = name.replace(categoryMatch[0], '');
+                    }
+                    name = name
+                        .replace(/\b(set|add|start|a|an|timer|duration|for|category|repeat(ing)?|again|every\s+\w+)\b/gi, '')
+                        .replace(/\b(for|to|on|at|in|of)\b\s*$/, '')
+                        .replace(/\s+/g, ' ')
+                        .trim();
+
+                    if (!name || !rawDuration) {
+                        alert("Could not understand the timer. Try something like:\n\n'pet 3 days 9 minutes'");
+                        elements.nameInput.placeholder = "Timer name";
+                        return;
+                    }
+
+                    try {
+                        const durationInSeconds = parseSmartDuration(rawDuration);
+                        const now = Date.now();
+                        const newTimer = {
+                            id: now,
+                            name: name,
+                            category: category,
+                            startTime: now,
+                            endTime: now + (durationInSeconds * 1000),
+                            notified: false,
+                            cleared_by_user: false,
+                            is_repeating: isRepeating,
+                            duration_seconds: durationInSeconds,
+                            total_seconds: durationInSeconds
+                        };
+
+                        timersState.unshift(newTimer);
+                        saveTimersToStorage();
+                        refreshAllTimers();
+                    } catch (e) {
+                        alert("Failed to create timer from voice.");
+                        console.error(e);
+                    }
+
+                    elements.nameInput.placeholder = "Timer name";
+                };
+
+                recognition.onerror = (e) => {
+                    console.error("Voice error:", e);
+                    alert("Voice recognition error: " + e.error);
+                    elements.nameInput.placeholder = "Timer name";
+                };
+            }
+
+            document.getElementById('voice-btn').addEventListener('click', () => {
+                if (!recognition) {
+                    alert("Speech Recognition not supported in this browser.");
+                    return;
+                }
+                startVoiceCommand();
+            });
+
+
+            function initializeApp() {
+                timersState = getTimersFromStorage();
+                savedTemplates = getTemplatesFromStorage(); // Fetch from localStorage
+                renderTemplates();
+                populatePickers();
+                setupPickerListeners();
+                refreshAllTimers(); // This will render and start the countdown
+                updateBodyPadding();
+            }
+
+            initializeApp();
+        });
+    </script>
+</body>
+
+</html>

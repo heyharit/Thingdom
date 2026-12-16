@@ -1,0 +1,24 @@
+{
+  "latestVersion": "1.3.0",
+  "minVersion": "1.0.0",
+  "storeUrl": "https://play.google.com/store/apps/details?id=com.themadbrogrammers.timeweaver",
+  "notes": "• New repeat engine\n• Faster sync\n• Bug fixes",
+  "ads": {
+    "enabled": true,
+    "interstitialCooldownSec": 90
+  },
+  "quotes": [
+    {
+      "text": "The bad news is time flies. The good news is you’re the pilot.",
+      "author": "Michael Altshuler"
+    },
+    {
+      "text": "Time you enjoy wasting was not wasted.",
+      "author": "John Lennon"
+    },
+    {
+      "text": "Lost time is never found again.",
+      "author": "Benjamin Franklin"
+    }
+  ]
+}

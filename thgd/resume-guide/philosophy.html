@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Forgemaster's Creed: 3 Core Tenets — Thingdom</title>
+    <meta name="description"
+        content="Master the three core tenets of modern resume writing: Brevity, Impact, and Adaptation. Learn the philosophy required to forge a document that commands attention." />
+    <meta name="author" content="Thingdom" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --background: 240 10% 3.9%;
+            --foreground: 0 0% 98%;
+            --primary: 262 83.3% 57.8%;
+            --primary-foreground: 0 0% 100%;
+            --secondary: 222.2 47.4% 11.2%;
+            --muted: 240 5% 25%;
+            --muted-foreground: 240 5% 65%;
+            --accent: 190 95% 55%;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            background-color: hsl(var(--background));
+            color: hsl(var(--foreground));
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.025;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        nav {
+            padding: 1.5rem 0;
+            border-bottom: 1px solid hsl(var(--muted) / 0.5);
+        }
+
+        nav .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav .logo-link {
+            text-decoration: none;
+            color: hsl(var(--foreground));
+        }
+
+        nav h4 {
+            font-weight: 600;
+            font-size: 1.25rem;
+        }
+
+        .text-gradient-primary {
+            background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .article-category {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border: 1px solid hsl(var(--primary));
+            color: hsl(var(--primary));
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border-radius: 99px;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+        }
+
+        .content-section {
+            padding: 6rem 0;
+        }
+
+        .content-section h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            color: hsl(var(--primary));
+        }
+
+        .content-section .subtitle {
+            font-size: 1.25rem;
+            font-weight: 500;
+            color: hsl(var(--muted-foreground));
+            margin-bottom: 4rem;
+            line-height: 1.7;
+        }
+
+        .content-section h2 {
+            font-size: 2.25rem;
+            color: hsl(var(--accent));
+            margin-top: 3.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .content-section h2 .number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: hsl(var(--primary) / 0.5);
+        }
+
+        .content-section p {
+            font-size: 1.1rem;
+            color: hsl(var(--muted-foreground));
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+        }
+
+        .content-section strong {
+            color: hsl(var(--foreground));
+            font-weight: 600;
+        }
+
+        .content-section a {
+            color: hsl(var(--accent));
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .content-section a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <div class="container">
+            <a href="/" class="logo-link">
+                <h4><span class="text-gradient-primary">Thing</span>dom</h4>
+            </a>
+        </div>
+    </nav>
+
+    <main class="content-section">
+        <div class="container">
+            <span class="article-category">Mindset</span>
+            <h1>The Forgemaster's Creed</h1>
+            <p class="subtitle">Before a blade is struck, the smith must understand the nature of the steel. In the same
+                way, before you write a single line of your resume, you must internalize the philosophy that gives it
+                strength. These are the three core tenets of the forge.</p>
+
+            <p>Forget what you think a resume is. It is not a historical document. It is not a list of your past chores.
+                It is a powerful, targeted marketing weapon designed for a single purpose: to secure an interview. Every
+                decision you make must serve that purpose. This creed will be your guide.</p>
+
+            <h2><span class="number">1.</span>The Tenet of Brevity</h2>
+            <p><strong>Your resume is a billboard, not a biography.</strong> The most valuable resource a recruiter has
+                is time, and they have precious little of it to spare for you. Studies show they spend mere seconds on
+                their initial scan. A multi-page resume for a non-executive role is a sign of disrespect for their time
+                and an inability to prioritize information.</p>
+            <p>Adhering to a strict one-page limit is a creative constraint. It forces you to become a ruthless editor.
+                Every word, every bullet point, every project must fight for its place on the page. Does this piece of
+                information directly support your candidacy for *this specific job*? If not, it is noise. Cut it. This
+                discipline is what separates a bloated, unfocused document from a sharp, compelling one. Your resume's
+                only job is to be so potent and intriguing that it makes them want to pick up the phone. It's the
+                trailer, not the movie.</p>
+
+            <h2><span class="number">2.</span>The Tenet of Impact</h2>
+            <p><strong>Do not list responsibilities; showcase achievements.</strong> This is perhaps the most critical
+                shift in mindset you can make. Your old job description is irrelevant. Nobody cares that you were
+                "responsible for managing social media accounts." They care that you "grew organic engagement by 300% in
+                six months by implementing a data-driven content strategy."</p>
+            <p>Every bullet point in your experience section must answer the silent question in the recruiter's mind:
+                "So what?" To do this, you must become a hunter of numbers. Scour your memory and records for any metric
+                you can find: percentages, dollar amounts, time saved, revenue generated, users acquired, processes
+                streamlined. Numbers are the universal language of business. They are concrete, undeniable proof of your
+                value. If you want to master this, you must learn to tell your stories through the powerful <a
+                    href="/resume-guide/experience.html">STAR method</a>, which we explore in detail separately.</p>
+
+            <h2><span class="number">3.</span>The Tenet of Adaptation</h2>
+            <p><strong>One size fits none.</strong> Sending the same generic resume to every job application is the
+                modern equivalent of throwing paper airplanes into the wind and hoping one lands on the right desk. In
+                today's world, your resume must first pass through the cold, logical gates of an Applicant Tracking
+                System (ATS).</p>
+            <p>These systems are programmed to scan for keywords and phrases that match the job description. If your
+                resume doesn't speak their language, a human will never see it. Tailoring your resume isn't a chore;
+                it's a strategy. For each application, you must:
+                <br><br>
+                1. Meticulously analyze the job description and highlight the key skills and qualifications.
+                <br>
+                2. Weave those exact keywords and phrases naturally throughout your summary and experience sections.
+                <br>
+                3. Reorder your bullet points to prioritize the achievements that are most relevant to *their* stated
+                needs.
+                <br><br>
+                Think of your resume not as a static monument, but as a modular weapon system. You reconfigure it for
+                each specific target to ensure maximum impact upon arrival.
+            </p>
+        </div>
+    </main>
+</body>
+
+</html>

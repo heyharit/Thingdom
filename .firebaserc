@@ -1,0 +1,9 @@
+{
+  "projects": {
+    "default": "thingdoms",
+    "thingdom": "thingdoms"
+  },
+  "targets": {},
+  "etags": {},
+  "dataconnectEmulatorConfig": {}
+}

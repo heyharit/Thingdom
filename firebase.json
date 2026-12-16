@@ -1,0 +1,11 @@
+{
+  "hosting": {
+    "public": "thgd",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "cleanUrls": true
+  }
+}

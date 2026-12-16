@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Beyond the Browser: Triggering Real-World Notifications — The Alchemist's Lab</title>
+    <meta name="description"
+        content="A blueprint for connecting browser-based JavaScript to external APIs and webhooks to send notifications to services like Telegram or Discord." />
+    <meta name="author" content="Thingdom" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@400;500;600&family=Fira+Code:wght@500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/footer.css">
+    <link rel="stylesheet" href="../css/cursor.css">
+    <style>
+        :root {
+            --background: 240 10% 3.9%;
+            --foreground: 0 0% 98%;
+            --primary: 130, 100%, 55%;
+            --primary-foreground: 0 0% 0%;
+            --secondary: 300, 100%, 70%;
+            --muted: 240 5% 25%;
+            --muted-foreground: 240 5% 65%;
+            --accent: 180, 100%, 50%;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            background-color: hsl(var(--background));
+            color: hsl(var(--foreground));
+            overflow-x: hidden;
+            position: relative;
+            /* cursor: none; */
+        }
+
+        body::after,
+        body::before {
+            /* Grid & Scanlines */
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+        }
+
+        body::after {
+            background-image: linear-gradient(hsla(var(--primary), 0.1) 1px, transparent 1px), linear-gradient(90deg, hsla(var(--primary), 0.1) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 0;
+            opacity: 0.5;
+        }
+
+        body::before {
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 255, 255, 0.1) 50%);
+            background-size: 100% 4px;
+            z-index: 2;
+            animation: scan 10s linear infinite;
+            mix-blend-mode: overlay;
+        }
+
+        @keyframes scan {
+            from {
+                background-position: 0 0;
+            }
+
+            to {
+                background-position: 0 100%;
+            }
+        }
+
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        nav {
+            padding: 1.5rem 0;
+            border-bottom: 1px solid hsla(var(--primary), 0.2);
+            position: relative;
+            z-index: 20;
+        }
+
+        nav .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: hsl(var(--foreground));
+        }
+
+        nav h4 {
+            font-weight: 600;
+            font-size: 1.25rem;
+            font-family: 'Fira Code', monospace;
+        }
+
+        nav .text-gradient-primary {
+            color: hsl(var(--primary));
+        }
+
+        .article-header {
+            padding: 6rem 0 4rem;
+            text-align: center;
+        }
+
+        .article-category {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border: 1px solid hsl(var(--secondary));
+            color: hsl(var(--secondary));
+            font-family: 'Fira Code', monospace;
+            font-size: 0.875rem;
+            border-radius: 99px;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+        }
+
+        .article-header h1 {
+            font-size: clamp(2.5rem, 6vw, 3.8rem);
+            font-weight: 800;
+            line-height: 1.1;
+            color: hsl(var(--primary));
+            text-shadow: 0 0 5px hsl(var(--primary)), 0 0 15px hsl(var(--primary));
+        }
+
+        .article-header .subtitle {
+            font-size: 1.25rem;
+            color: hsl(var(--muted-foreground));
+            max-width: 650px;
+            margin: 1.5rem auto 0;
+            line-height: 1.7;
+        }
+
+        main {
+            padding-bottom: 6rem;
+        }
+
+        main h2 {
+            font-size: 2rem;
+            color: hsl(var(--accent));
+            margin-top: 4rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        main h2::before {
+            content: '>';
+            position: absolute;
+            left: 0;
+            top: 0;
+            font-family: 'Fira Code', monospace;
+            text-shadow: 0 0 8px hsl(var(--accent));
+            animation: blink 1.5s infinite steps(1);
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0;
+            }
+        }
+
+        main p {
+            font-size: 1.1rem;
+            color: hsl(var(--muted-foreground));
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+        }
+
+        main strong {
+            color: hsl(var(--foreground));
+            font-weight: 600;
+        }
+
+        main code {
+            background: hsl(var(--muted));
+            color: hsl(var(--accent));
+            padding: 0.2rem 0.4rem;
+            border-radius: 0.25rem;
+            font-family: 'Fira Code', monospace;
+        }
+
+        .code-block {
+            background: #000;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            margin: 2rem 0;
+            border: 1px solid hsla(var(--primary), 0.2);
+            white-space: pre;
+        }
+
+        .code-block .comment {
+            color: #6a9955;
+        }
+
+        .code-block .keyword {
+            color: #c586c0;
+        }
+
+        .code-block .const {
+            color: #4fc1ff;
+        }
+
+        .code-block .string {
+            color: #ce9178;
+        }
+
+        .code-block .function {
+            color: #dcdcaa;
+        }
+
+        .code-block .number {
+            color: #b5cea8;
+        }
+    </style>
+</head>
+
+<body class="crt-flicker">
+    <div class="cursor"></div>
+    <div class="cursor-glow"></div>
+    <nav id="navbar">
+        <div class="container">
+            <a href="../index.html" class="logo-link">
+                <h4><span class="text-gradient-primary">Thing</span>dom</h4>
+            </a>
+        </div>
+    </nav>
+
+    <header class="article-header">
+        <div class="container">
+            <span class="article-category">Automation & APIs</span>
+            <h1>Beyond the Browser</h1>
+            <p class="subtitle">A browser tab can't scream for your attention. This blueprint shows how to bridge the
+                gap between your script and the real world using webhooks to trigger notifications on your phone.</p>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <p>Your script has finished its countdown. An alert pops up in the browser tab. But you're not at your
+                computer. The notification is useless. The true power of automation is unlocked when your digital tools
+                can reach out and get your attention wherever you are. This is where webhooks come in.</p>
+
+            <h2>The Missing Link: Webhooks</h2>
+            <p>Think of a webhook as a special, private URL. When your script sends a message to this URL, the receiving
+                service (like Discord or Telegram) performs an action—in our case, posting that message in a chat or
+                channel. It's a simple yet incredibly powerful way for different applications to talk to each other.</p>
+            <p>Services like Discord and Telegram make it extremely easy to generate these webhook URLs for free. Once
+                you have one, you have a direct line from your browser script to your phone.</p>
+
+            <h2>Blueprint: Script to Notification</h2>
+            <p>Sending a message is surprisingly simple using the modern `fetch()` API, which is built into all
+                browsers. The process involves sending an HTTP `POST` request with your message formatted in a specific
+                way (usually JSON).</p>
+            <p>Here is a reusable function that can send a notification to a Discord or Telegram webhook.</p>
+
+            <div class="code-block"><code class="language-javascript"><span class="comment">/**
+ * Sends a notification message to a specified webhook URL.
+ * Works for both Discord and Telegram with minor payload adjustments.
+ * @param {string} message - The text message you want to send.
+ * @param {string} webhookUrl - The webhook URL from your service.
+ */</span>
+<span class="keyword">async</span> <span class="keyword">function</span> <span class="function">sendNotification</span>(<span class="const">message</span>, <span class="const">webhookUrl</span>) {
+  <span class="comment">// Discord and Telegram expect the message in a JSON object.
+  // The key is 'content' for Discord, and 'text' for Telegram.</span>
+  <span class="keyword">const</span> payload = {
+    content: message, <span class="comment">// For Discord</span>
+    <span class="comment">// text: message, // For Telegram (use one or the other)</span>
+  };
+
+  <span class="keyword">try</span> {
+    <span class="keyword">const</span> response = <span class="keyword">await</span> <span class="function">fetch</span>(webhookUrl, {
+      method: <span class="string">'POST'</span>,
+      headers: {
+        <span class="string">'Content-Type'</span>: <span class="string">'application/json'</span>,
+      },
+      body: JSON.<span class="function">stringify</span>(payload),
+    });
+
+    <span class="keyword">if</span> (response.ok) {
+      console.<span class="function">log</span>(<span class="string">'Notification sent successfully!'</span>);
+    } <span class="keyword">else</span> {
+      console.<span class="function">error</span>(<span class="string">'Failed to send notification:'</span>, response.statusText);
+    }
+  } <span class="keyword">catch</span> (error) {
+    console.<span class="function">error</span>(<span class="string">'Error sending notification:'</span>, error);
+  }
+}
+
+<span class="comment">// --- Example Usage ---</span>
+<span class="keyword">const</span> MY_WEBHOOK = <span class="string">'https://discord.com/api/webhooks/your_hook_id/your_hook_token'</span>;
+<span class="keyword">const</span> upgradeName = <span class="string">'Cannon lvl 14'</span>;
+<span class="keyword">const</span> timeInMilliseconds = <span class="number">5 * 60 * 1000</span>; <span class="comment">// 5 minutes from now</span>
+
+<span class="function">setTimeout</span>(() => {
+  <span class="function">sendNotification</span>(<span class="string">`✅ Your upgrade is complete: ${upgradeName}`</span>, MY_WEBHOOK);
+}, timeInMilliseconds);
+</code></div>
+
+            <h2>Putting It All Together</h2>
+            <p>By integrating a function like this into a tool like the Time Weaver, you transform it from a passive
+                timer into an active alert system. When a timer created from your screenshot expires, the script doesn't
+                just update the UI—it calls the <code>sendNotification</code> function with your webhook URL.</p>
+            <p>This is the essence of true glitchmorphism: re-wiring a closed system (the game) and connecting it to the
+                open web to build something more powerful and useful than its creators intended. You have now turned
+                your browser into a command center that can reach you anywhere.</p>
+        </div>
+    </main>
+
+    <script>
+        // You can copy your existing script logic for the cursor, etc., here
+    </script>
+</body>
+
+</html>

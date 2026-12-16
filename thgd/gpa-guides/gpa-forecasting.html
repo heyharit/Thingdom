@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPA Forecasting: Planning Your Path to Graduation — GPA Alchemist</title>
+    <meta name="description"
+        content="Learn to use the GPA Goal Planner and Projection Tool to work backward from your goals, simulate future semesters, and make informed academic decisions.">
+    <meta name="author" content="Thingdom">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' }
+    </script>
+    <style>
+        :root {
+            --bg-light: #f5f7fa;
+            --bg-dark: #0f172a;
+            --card-light: rgba(255, 255, 255, 0.5);
+            --card-dark: rgba(30, 41, 59, 0.5);
+            --border-light: rgba(209, 213, 219, 0.8);
+            --border-dark: rgba(71, 85, 105, 0.5);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            transition: background 0.5s ease;
+        }
+
+        .dark body {
+            background: linear-gradient(135deg, #0f172a 0%, #020617 100%);
+        }
+
+        .gradient-text {
+            background: linear-gradient(45deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .dark .gradient-text {
+            background: linear-gradient(135deg, hsl(280 85% 68%), hsl(190 95% 55%));
+            -webkit-background-clip: text;
+        }
+
+        .glass-card {
+            background: var(--card-light);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-light);
+        }
+
+        .dark .glass-card {
+            background: var(--card-dark);
+            border: 1px solid var(--border-dark);
+        }
+
+        .step-number {
+            background: linear-gradient(45deg, #3b82f6, #8b5cf6);
+            color: white;
+            border-radius: 999px;
+            width: 2.5rem;
+            height: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .dark .step-number {
+            background: linear-gradient(135deg, hsl(280 85% 68%), hsl(190 95% 55%));
+            color: #0f172a;
+        }
+    </style>
+</head>
+
+<body class="py-8 px-4 bg-gray-50 dark:bg-slate-900 text-gray-800 dark:text-gray-200">
+
+    <nav class="max-w-4xl mx-auto mb-12 border-b border-gray-200 dark:border-gray-700 pb-6">
+        <a href="../index.html"
+            class="inline-flex items-center gap-2 text-lg font-bold text-gray-800 dark:text-gray-200 transition-colors">
+            <h4><span class="gradient-text">Thing</span>dom</h4>
+        </a>
+    </nav>
+
+    <main class="max-w-4xl mx-auto">
+        <div class="text-center mb-12">
+            <span
+                class="text-sm font-bold tracking-wider uppercase text-blue-500 dark:text-blue-400">Future-Proofing</span>
+            <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight gradient-text mt-2">GPA Forecasting</h1>
+            <p class="mt-6 text-lg md:text-xl max-w-3xl mx-auto text-gray-600 dark:text-gray-400">Stop reacting to your
+                GPA and start directing it. Learn to use the Goal Planner and Projection Tool to chart a clear path to
+                your desired academic outcome.</p>
+        </div>
+
+        <div class="space-y-8 text-lg text-gray-700 dark:text-gray-300">
+            <p>A calculator tells you where you've been. An alchemist's tool shows you where you're going. The most
+                powerful features in GPA Alchemist are not for calculation, but for forecasting. This guide will show
+                you how to use them to make intelligent, data-driven decisions about your future.</p>
+
+            <h2
+                class="text-3xl font-bold text-gray-900 dark:text-white pt-8 border-t border-gray-200 dark:border-gray-700">
+                Working Backwards From Your Goal</h2>
+            <p>The <strong>GPA Goal Planner</strong> is your most powerful strategic weapon. Instead of asking "What
+                will my GPA be?", it answers the question, "What must I do to achieve the GPA I want?".</p>
+            <div class="space-y-6 my-6">
+                <div class="flex items-start gap-4">
+                    <div class="step-number">1</div>
+                    <p><strong>Define Your Target:</strong> Do you need a 9.0 CGPA for a scholarship? An 8.5 for a
+                        specific graduate program? Enter this number into the "Your Target CGPA" field.</p>
+                </div>
+                <div class="flex items-start gap-4">
+                    <div class="step-number">2</div>
+                    <p><strong>Add Future Semesters:</strong> Add the number of semesters you have left and estimate the
+                        total credits for each. Be realistic.</p>
+                </div>
+                <div class="flex items-start gap-4">
+                    <div class="step-number">3</div>
+                    <p><strong>Analyze the Result:</strong> The tool will instantly calculate the average SGPA you need
+                        to maintain across all your future semesters to hit your target. This number is your new North
+                        Star.</p>
+                </div>
+            </div>
+
+            <blockquote class="p-6 my-8 rounded-lg glass-card">
+                <p class="text-xl italic font-semibold text-gray-900 dark:text-white">"A goal without a plan is just a
+                    wish. The Goal Planner transforms your wish into a concrete, mathematical target."</p>
+            </blockquote>
+
+            <h2
+                class="text-3xl font-bold text-gray-900 dark:text-white pt-8 border-t border-gray-200 dark:border-gray-700">
+                Simulating Scenarios with the Projection Tool</h2>
+            <p>Life is unpredictable. Some semesters are harder than others. The <strong>Projection Slider</strong> is a
+                "what-if" machine that lets you explore different future scenarios and see their impact on your final
+                CGPA.</p>
+            <p>Once you've set up your future semesters in the planner, use the slider to ask critical questions:</p>
+            <ul class="list-disc list-inside space-y-2 pl-4">
+                <li>"What happens to my final CGPA if I have a tough run and average a 7.5 SGPA for the rest of my
+                    degree?"</li>
+                <li>"If I push myself and average a 9.0 SGPA in my remaining semesters, can I reach my goal?"</li>
+                <li>"What is the absolute minimum SGPA I can get away with and still graduate with honors?"</li>
+            </ul>
+            <p>Think of this tool as a flight simulator for your academic career. It lets you test out different paths
+                and see the consequences before you commit, allowing you to navigate your studies with confidence and a
+                clear plan of action.</p>
+        </div>
+    </main>
+
+    <script>
+        if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+</body>
+
+</html>

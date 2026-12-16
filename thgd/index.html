@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thingdom — An Experimental Workshop</title>
+  <link rel="icon" href="./favicon.ico" type="image/x-icon">
+  <meta name="description" content="An experimental workshop for bespoke digital tools and reality-bending scripts, forged by one curious mind." />
+  <meta name="author" content="Thingdom" />
+
+  <meta property="og:title" content="Thingdom — An Experimental Workshop" />
+  <meta property="og:description" content="An experimental workshop for bespoke digital tools and reality-bending scripts, forged by one curious mind." />
+  <meta property="og:type" content="website" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="./css/footer.css" rel="stylesheet">
+  <link href="./css/cursor.css" rel="stylesheet">
+
+  <style>
+    /* Design System */
+    :root {
+      --background: 240 20% 5%;
+      --foreground: 0 0% 98%;
+      --primary: 280 85% 68%;
+      --primary-foreground: 0 0% 100%;
+      --secondary: 190 95% 55%;
+      --secondary-foreground: 0 0% 100%;
+      --muted: 240 10% 20%;
+      --muted-foreground: 240 5% 65%;
+      --accent: 330 95% 68%;
+      --accent-foreground: 0 0% 100%;
+
+      --gradient-primary-start: 280 85% 68%;
+      --gradient-primary-end: 260 90% 58%;
+      --gradient-secondary-start: 190 95% 55%;
+      --gradient-secondary-end: 170 90% 60%;
+      --gradient-accent-start: 330 95% 68%;
+      --gradient-accent-end: 310 90% 58%;
+
+      --glow-primary: 280 85% 68%;
+      --glow-secondary: 190 95% 55%;
+      --glow-accent: 330 95% 68%;
+
+      --success: 152 100% 39%;
+      --warning: 42 100% 50%;
+      --info: 210 100% 56%;
+      --resume: 275 100% 60%;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: hsl(var(--background));
+      color: hsl(var(--foreground));
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      /* cursor: none; */
+      scroll-behavior: smooth;
+    }
+
+    html {
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    /* Particle Canvas */
+    #particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      opacity: 0.4;
+    }
+
+    /* Noise Texture Overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      opacity: 0.03;
+      pointer-events: none;
+      z-index: 9997;
+    }
+
+    /* Gradients */
+    .gradient-primary {
+      background: linear-gradient(135deg, hsl(var(--gradient-primary-start)), hsl(var(--gradient-primary-end)));
+    }
+
+    .gradient-secondary {
+      background: linear-gradient(135deg, hsl(var(--gradient-secondary-start)), hsl(var(--gradient-secondary-end)));
+    }
+
+    .gradient-accent {
+      background: linear-gradient(135deg, hsl(var(--gradient-accent-start)), hsl(var(--gradient-accent-end)));
+    }
+
+    .gradient-hero {
+      background: linear-gradient(135deg, hsl(var(--gradient-primary-start)), hsl(var(--gradient-secondary-start)), hsl(var(--gradient-accent-start)));
+      background-size: 200% 200%;
+    }
+
+    .text-gradient-primary {
+      background: linear-gradient(135deg, hsl(var(--gradient-primary-start)), hsl(var(--gradient-primary-end)));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .text-gradient-hero {
+      background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)), hsl(var(--accent)));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      background-size: 200% 200%;
+    }
+
+    /* Holographic Effect */
+    .holographic {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .holographic::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg,
+          transparent 30%,
+          rgba(255, 255, 255, 0.1) 50%,
+          transparent 70%);
+      transform: rotate(45deg);
+      animation: holographic-shine 3s ease-in-out infinite;
+    }
+
+    @keyframes holographic-shine {
+
+      0%,
+      100% {
+        transform: translateX(-100%) translateY(-100%) rotate(45deg);
+      }
+
+      50% {
+        transform: translateX(100%) translateY(100%) rotate(45deg);
+      }
+    }
+
+    /* Glows */
+    .glow-primary {
+      box-shadow: 0 0 40px hsl(var(--glow-primary) / 0.4), 0 0 80px hsl(var(--glow-primary) / 0.2);
+    }
+
+    .glow-secondary {
+      box-shadow: 0 0 40px hsl(var(--glow-secondary) / 0.4), 0 0 80px hsl(var(--glow-secondary) / 0.2);
+    }
+
+    .glow-accent {
+      box-shadow: 0 0 40px hsl(var(--glow-accent) / 0.4), 0 0 80px hsl(var(--glow-accent) / 0.2);
+    }
+
+    /* Glass effect */
+    .glass {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Animations */
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+
+      50% {
+        transform: translateY(-30px) rotate(5deg);
+      }
+    }
+
+    @keyframes glow {
+
+      0%,
+      100% {
+        opacity: 0.6;
+      }
+
+      50% {
+        opacity: 1;
+      }
+    }
+
+    @keyframes gradient-shift {
+
+      0%,
+      100% {
+        background-position: 0% 50%;
+      }
+
+      50% {
+        background-position: 100% 50%;
+      }
+    }
+
+    @keyframes fade-in-up {
+      from {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes scale-pulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.05);
+      }
+    }
+
+    @keyframes bounce {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    .bounce {
+      animation: bounce 1s infinite;
+      display: inline-block;
+    }
+
+    .animate-float {
+      animation: float 8s ease-in-out infinite;
+    }
+
+    .animate-glow {
+      animation: glow 3s ease-in-out infinite;
+    }
+
+    .animate-gradient-shift {
+      animation: gradient-shift 6s ease infinite;
+    }
+
+    .fade-in-up {
+      animation: fade-in-up 1s ease-out forwards;
+      opacity: 0;
+    }
+
+    /* Layout */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 1rem;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Navbar */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      transition: all 0.3s;
+    }
+
+    nav.scrolled {
+      background: rgba(12, 10, 20, 0.8);
+      backdrop-filter: blur(20px);
+    }
+
+    nav .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 4.5rem;
+    }
+
+    nav .container a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    nav h1 {
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    nav button {
+      color: hsl(var(--muted-foreground));
+      font-weight: 600;
+      background: none;
+      border: none;
+      /* cursor: none; */
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.3s;
+      padding: 0.75rem 1.5rem;
+      border-radius: 9999px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    nav button::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, hsl(var(--primary) / 0.1), hsl(var(--secondary) / 0.1));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    nav button:hover {
+      color: hsl(var(--primary));
+      transform: translateY(-2px);
+    }
+
+    nav button:hover::before {
+      opacity: 1;
+    }
+
+    nav button svg {
+      transition: transform 0.3s;
+      position: relative;
+      z-index: 1;
+    }
+
+    nav button:hover svg {
+      transform: translateX(4px);
+    }
+
+    nav button span {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Hero Section */
+    .hero {
+      position: relative;
+      padding: 8rem 1rem 10rem;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      border-radius: 9999px;
+      border: 1px solid hsl(var(--primary) / 0.3);
+      margin-bottom: 3rem;
+      position: relative;
+    }
+
+    .hero-badge svg {
+      width: 1.25rem;
+      height: 1.25rem;
+      color: hsl(var(--primary));
+      animation: scale-pulse 2s ease-in-out infinite;
+    }
+
+    .hero-badge span {
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .hero h2 {
+      font-size: 6.5rem;
+      font-weight: 900;
+      line-height: 1;
+      margin-bottom: 2rem;
+      letter-spacing: -0.03em;
+    }
+
+    .hero p {
+      font-size: 1.375rem;
+      color: hsl(var(--muted-foreground));
+      max-width: 48rem;
+      margin: 0 auto 3.5rem;
+      line-height: 1.7;
+    }
+
+    .hero p .highlight {
+      font-weight: 700;
+      position: relative;
+    }
+
+    .hero p .primary {
+      color: hsl(var(--primary));
+    }
+
+    .hero p .secondary {
+      color: hsl(var(--secondary));
+    }
+
+    .hero p .accent {
+      color: hsl(var(--accent));
+    }
+
+    .hero-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1.5rem 3rem;
+      font-size: 1.125rem;
+      font-weight: 700;
+      border-radius: 9999px;
+      border: none;
+      /* cursor: none; */
+      transition: all 0.3s;
+      color: white;
+      position: relative;
+      overflow: hidden;
+      letter-spacing: 0.02em;
+    }
+
+    .hero-button::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)));
+      border-radius: 9999px;
+      z-index: -1;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .hero-button:hover {
+      transform: translateY(-4px);
+    }
+
+    .hero-button:hover::before {
+      opacity: 1;
+    }
+
+    .hero-button svg {
+      transition: transform 0.3s;
+    }
+
+    .hero-button:hover svg {
+      transform: translateX(4px);
+    }
+
+    /* Magnetic effect on hover */
+    .magnetic {
+      transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    /* Background blobs */
+    .blob-wrapper {
+      /* position: fixed; */
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+      overflow: hidden;
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(140px);
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    .blob-1 {
+      top: 10%;
+      left: -10%;
+      width: 30rem;
+      height: 30rem;
+    }
+
+    .blob-2 {
+      top: 40%;
+      right: -10%;
+      width: 35rem;
+      height: 35rem;
+      animation-delay: 2s;
+    }
+
+    .blob-3 {
+      bottom: 10%;
+      left: 30%;
+      width: 28rem;
+      height: 28rem;
+      animation-delay: 4s;
+    }
+
+    /* Floating elements */
+    .float-element {
+      position: absolute;
+      filter: blur(3px);
+      opacity: 0.3;
+    }
+
+    .float-1 {
+      top: 20%;
+      left: 15%;
+      width: 5rem;
+      height: 5rem;
+      border-radius: 0.75rem;
+    }
+
+    .float-2 {
+      top: 30%;
+      right: 20%;
+      width: 4rem;
+      height: 4rem;
+      border-radius: 50%;
+      animation-delay: 1.5s;
+    }
+
+    .float-3 {
+      bottom: 20%;
+      left: 35%;
+      width: 4.5rem;
+      height: 4.5rem;
+      border-radius: 0.75rem;
+      animation-delay: 3s;
+    }
+
+    /* Projects Section */
+    .projects {
+      padding: 6rem 1rem;
+      position: relative;
+      z-index: 10;
+    }
+
+    .projects-header {
+      text-align: center;
+      margin-bottom: 5rem;
+    }
+
+    .projects-header h3 {
+      font-size: 3.5rem;
+      font-weight: 900;
+      margin-bottom: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+
+    .projects-header p {
+      color: hsl(var(--muted-foreground));
+      font-size: 1.25rem;
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .projects-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .projects-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    /* Project Card */
+    .project-card-wrapper {
+      position: relative;
+      perspective: 1000px;
+    }
+
+    .project-card-glow {
+      position: absolute;
+      inset: 0;
+      border-radius: 1.5rem;
+      filter: blur(60px);
+      opacity: 0.15;
+      transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .project-card-wrapper:hover .project-card-glow {
+      opacity: 0.5;
+      filter: blur(80px);
+    }
+
+    .project-card {
+      position: relative;
+      border-radius: 1.5rem;
+      padding: 2.5rem;
+      transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      transform-style: preserve-3d;
+      /* cursor: none; */
+    }
+
+    .project-card:hover {
+      transform: translateY(-12px) rotateX(5deg);
+    }
+
+    .project-card-primary {
+      border: 1px solid hsl(var(--primary) / 0.2);
+    }
+
+    .project-card-primary:hover {
+      border-color: hsl(var(--primary) / 0.5);
+      box-shadow: 0 20px 60px hsl(var(--primary) / 0.2);
+    }
+
+    .project-card-secondary {
+      border: 1px solid hsl(var(--secondary) / 0.2);
+    }
+
+    .project-card-secondary:hover {
+      border-color: hsl(var(--secondary) / 0.5);
+      box-shadow: 0 20px 60px hsl(var(--secondary) / 0.2);
+    }
+
+    .project-card-accent {
+      border: 1px solid hsl(var(--accent) / 0.2);
+    }
+
+    .project-card-accent:hover {
+      border-color: hsl(var(--accent) / 0.5);
+      box-shadow: 0 20px 60px hsl(var(--accent) / 0.2);
+    }
+
+    /* Success Variant */
+    .project-card-success {
+      border: 1px solid hsl(var(--success) / 0.2);
+    }
+
+    .project-card-success:hover {
+      border-color: hsl(var(--success) / 0.5);
+      box-shadow: 0 20px 60px hsl(var(--success) / 0.2);
+    }
+
+    .project-link-success {
+      color: hsl(var(--success));
+    }
+
+    .glow-success {
+      box-shadow: 0 0 0.75rem hsl(var(--success));
+    }
+
+    .gradient-success {
+      background: linear-gradient(135deg, hsl(var(--success)) 0%, hsl(var(--success) / 0.8) 100%);
+    }
+
+    /* Warning Variant */
+    .project-card-warning {
+      border: 1px solid hsl(var(--warning) / 0.2);
+    }
+
+    .project-card-warning:hover {
+      border-color: hsl(var(--warning) / 0.5);
+      box-shadow: 0 20px 60px hsl(var(--warning) / 0.2);
+    }
+
+    .project-link-warning {
+      color: hsl(var(--warning));
+    }
+
+    .glow-warning {
+      box-shadow: 0 0 0.75rem hsl(var(--warning));
+    }
+
+    .gradient-warning {
+      background: linear-gradient(135deg, hsl(var(--warning)) 0%, hsl(var(--warning) / 0.8) 100%);
+    }
+
+    /* Info Variant */
+    .project-card-info {
+      border: 1px solid hsl(var(--info) / 0.2);
+    }
+
+    .project-card-info:hover {
+      border-color: hsl(var(--info) / 0.5);
+      box-shadow: 0 20px 60px hsl(var(--info) / 0.2);
+    }
+
+    .project-link-info {
+      color: hsl(var(--info));
+    }
+
+    .glow-info {
+      box-shadow: 0 0 0.75rem hsl(var(--info));
+    }
+
+    .gradient-info {
+      background: linear-gradient(135deg, hsl(var(--info)) 0%, hsl(var(--info) / 0.8) 100%);
+    }
+
+    /* Resume Variant */
+    .project-card-resume {
+      border: 1px solid hsl(var(--resume) / 0.2);
+    }
+
+    .project-card-resume:hover {
+      border-color: hsl(var(--resume) / 0.5);
+      box-shadow: 0 20px 60px hsl(var(--resume) / 0.2);
+    }
+
+    .project-link-resume {
+      color: hsl(var(--resume));
+    }
+
+    .glow-resume {
+      box-shadow: 0 0 0.75rem hsl(var(--resume));
+    }
+
+    .gradient-resume {
+      background: linear-gradient(135deg, hsl(var(--resume)) 0%, hsl(var(--resume) / 0.8) 100%);
+    }
+
+
+    .project-icon {
+      width: 3.5rem;
+      height: 3.5rem;
+      border-radius: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 2rem;
+      position: relative;
+      transform: translateZ(20px);
+    }
+
+    .project-icon svg {
+      width: 1.75rem;
+      height: 1.75rem;
+      color: white;
+    }
+
+    .project-card h4 {
+      font-size: 1.625rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      letter-spacing: -0.01em;
+    }
+
+    .project-card p {
+      color: hsl(var(--muted-foreground));
+      margin-bottom: 2rem;
+      line-height: 1.7;
+      font-size: 1rem;
+    }
+
+    .project-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.3s;
+      font-size: 0.95rem;
+      letter-spacing: 0.02em;
+    }
+
+    .project-link:hover {
+      gap: 1rem;
+      transform: translateX(4px);
+    }
+
+    .project-link-primary {
+      color: hsl(var(--primary));
+    }
+
+    .project-link-secondary {
+      color: hsl(var(--secondary));
+    }
+
+    .project-link-accent {
+      color: hsl(var(--accent));
+    }
+
+    .project-link svg {
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+
+    /* Scroll reveal animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1024px) {
+      .hero h2 {
+        font-size: 4.5rem;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hero h2 {
+        font-size: 3rem;
+      }
+
+      nav h1 {
+        font-size: 1.5rem;
+      }
+
+      .hero {
+        padding: 5rem 1rem 7rem;
+      }
+
+      .blob {
+        filter: blur(100px);
+      }
+
+      .projects-header h3 {
+        font-size: 2.5rem;
+      }
+    }
+
+    .cursor,
+    .cursor-glow,
+    .blob,
+    .project-card,
+    .hero-button,
+    nav {
+      will-change: transform, opacity;
+    }
+
+    @media (max-width: 768px) {
+
+      .blob,
+      .project-card-glow,
+      .cursor-glow {
+        filter: blur(80px);
+        /* Reduce from 140px or 300px */
+        opacity: 0.15 !important;
+      }
+
+      .glass {
+        backdrop-filter: blur(10px);
+        /* Was 20px */
+      }
+
+      .cursor,
+      .cursor-glow {
+        display: none !important;
+      }
+
+      .project-card:hover {
+        transform: translateY(-6px) rotateX(2deg);
+        /* Less aggressive */
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Custom Cursor -->
+  <div class="cursor"></div>
+  <div class="cursor-glow"></div>
+
+  <!-- Particle Canvas -->
+  <canvas id="particles"></canvas>
+
+  <!-- Navbar -->
+  <nav class="glass" id="navbar">
+    <div class="container">
+      <a href="/">
+        <h1>
+          <span class="text-gradient-primary">Thing</span><span>dom</span>
+        </h1>
+      </a>
+      <button onclick="scrollToProjects()" class="magnetic">
+        <span>Projects</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-badge glass animate-glow holographic fade-in-up" style="animation-delay: 0.1s;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path
+            d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z">
+          </path>
+        </svg>
+        <span>Welcome to the Kingdom</span>
+      </div>
+
+      <h2 class="fade-in-up" style="animation-delay: 0.2s;">
+        <span class="text-gradient-hero animate-gradient-shift">Thingdom</span>
+      </h2>
+
+      <p class="fade-in-up" style="animation-delay: 0.3s;">
+        A collection of <span class="highlight primary">smart</span>, <span class="highlight secondary">fun</span>, and
+        <span class="highlight accent">useful</span> things built by one curious mind. Dive in and explore!
+      </p>
+
+      <button class="hero-button gradient-primary glow-primary magnetic holographic fade-in-up"
+        onclick="scrollToProjects()" style="animation-delay: 0.4s;">
+        Explore Projects
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </button>
+
+      <!-- Floating elements -->
+      <div class="float-element float-1 gradient-primary animate-float holographic"></div>
+      <div class="float-element float-2 gradient-secondary animate-float holographic"></div>
+      <div class="float-element float-3 gradient-accent animate-float holographic"></div>
+    </div>
+  </section>
+
+  <!-- Projects Section -->
+  <section id="projects" class="projects">
+    <div class="container">
+      <div class="projects-header reveal">
+        <h3>
+          Featured <span class="text-gradient-primary">Projects</span>
+        </h3>
+        <p>Schematics & artifacts recovered from the workshop</p>
+      </div>
+
+      <div class="projects-grid">
+
+        <!-- Resume Builder Card -->
+        <div class="project-card-wrapper reveal" style="transition-delay: 0.7s;">
+          <div class="project-card-glow gradient-resume"></div>
+          <div class="project-card project-card-resume glass holographic" data-tilt>
+            <div class="project-icon gradient-resume glow-resume">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+            </div>
+            <h4>Protocol Forger</h4>
+            <!-- <h4>Resume Guide</h4> -->
+            <p>
+              Construct a professional data protocol (a.k.a. a resume) designed to interface with corporate screening
+              systems and secure high-value opportunities.
+            </p>
+            <a href="resume-guide.html" class="project-link project-link-resume magnetic">
+              Build Yours
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- GPA Calculator Card -->
+        <div class="project-card-wrapper reveal" style="transition-delay: 0.5s;">
+          <div class="project-card-glow gradient-warning"></div>
+          <div class="project-card project-card-warning glass holographic" data-tilt>
+            <div class="project-icon gradient-warning glow-warning">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M12 2L3 7v10l9 5 9-5V7L12 2z"></path>
+                <path d="M3 7l9 5 9-5"></path>
+                <path d="M12 22V12"></path>
+              </svg>
+            </div>
+            <h4>GPA Alchemist</h4>
+            <p>
+              A forecasting tool to transmute raw grades into gold-standard academic insights. Project future outcomes
+              and chart your path to success.
+            </p>
+            <a href="gpa-calculator.html" class="project-link project-link-warning magnetic">
+              Calculate GPA
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Attendance Calculator Card -->
+        <div class="project-card-wrapper reveal" style="transition-delay: 0.1s;">
+          <div class="project-card-glow gradient-primary"></div>
+          <div class="project-card project-card-primary glass holographic" data-tilt>
+            <div class="project-icon gradient-primary glow-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M12 8v4l3 3"></path>
+                <path d="M12 22a9.96 9.96 0 0 0 7.5-3.5"></path>
+                <path d="M12 2a9.96 9.96 0 0 1 7.5 3.5"></path>
+                <path d="M2.5 12a9.96 9.96 0 0 0 3.5 7.5"></path>
+                <path d="M21.5 12a9.96 9.96 0 0 1-3.5 7.5"></path>
+              </svg>
+            </div>
+            <h4>Sync Deviation Calc</h4>
+            <p>
+              Calculate acceptable deviations from your scheduled presence. Determine your temporal anomaly threshold
+              while maintaining system integrity.
+            </p>
+            <a href="./attendance-drop-calculator.html" class="project-link project-link-primary magnetic">
+              Try It Now
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Grade Predictor Tool Card -->
+        <div class="project-card-wrapper reveal" style="transition-delay: 0.4s;">
+          <div class="project-card-glow gradient-success"></div>
+          <div class="project-card project-card-success glass holographic" data-tilt>
+            <div class="project-icon gradient-success glow-success">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
+              </svg>
+            </div>
+            <h4>Glitch Morphism</h4>
+            <p>
+              An archive where code becomes a key. Unlock, deconstruct, and reshape the logic of your favorite
+              single-player digital worlds.
+            </p>
+            <a href="glitch-morphism.html" class="project-link project-link-success magnetic">
+              Glitch Now
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Unit Converter Card -->
+        <div class="project-card-wrapper reveal" style="transition-delay: 0.6s;">
+          <div class="project-card-glow gradient-info"></div>
+          <div class="project-card project-card-info glass holographic" data-tilt>
+            <div class="project-icon gradient-info glow-info">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M4 21h4M4 3h4M16 17l5-5-5-5M9 17l-5-5 5-5"></path>
+              </svg>
+            </div>
+            <h4>Unit Converter</h4>
+            <p>
+              Convert between metric and imperial units for length, weight, temperature, and more.
+            </p>
+            <a href="./unit-converter/index.html" class="project-link project-link-info magnetic">
+              Convert Units
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+
+        <!-- Coming Soon Card -->
+        <div class="project-card-wrapper reveal" style="transition-delay: 0.2s;">
+          <div class="project-card-glow gradient-secondary"></div>
+          <div class="project-card project-card-secondary glass holographic" data-tilt>
+            <div class="project-icon gradient-secondary glow-secondary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path
+                  d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z">
+                </path>
+                <path
+                  d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z">
+                </path>
+              </svg>
+            </div>
+            <h4>Coming Soon</h4>
+            <p style="font-style: italic;">
+              More tools are under construction. Stay tuned for what's next in Thingdom.
+            </p>
+            <div class="project-link project-link-secondary">
+              <span class="animate-glow">⏳</span>
+              In Development
+            </div>
+          </div>
+        </div>
+
+        <!-- Placeholder Card -->
+        <div class="project-card-wrapper reveal" style="transition-delay: 0.3s;">
+          <div class="project-card-glow gradient-accent"></div>
+          <div class="project-card project-card-accent glass holographic" data-tilt>
+            <div class="project-icon gradient-accent glow-accent">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path
+                  d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z">
+                </path>
+              </svg>
+            </div>
+            <h4>Something Useful</h4>
+            <p style="font-style: italic;">
+              Like a GPA calculator, unit converter, code playground... whatever you're cooking.
+            </p>
+            <div class="project-link project-link-accent">
+              <span style="animation: bounce 1s infinite;">🚀</span>
+              Ideas Welcome
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <!-- <footer>
+    <div class="container">
+      <a href="https://harit-21.web.app">
+        <p>
+          © 2025 <span class="text-gradient-primary" style="font-weight: 700;">Thingdom</span> — Built with <span
+            class="accent-text">❤️</span> and ideas from boring lectures.
+        </p>
+      </a>
+    </div>
+  </footer> -->
+
+  <footer>
+    <div class="container">
+      <div class="footer-content reveal">
+        <h3>Have a <span class="text-gradient-primary">Thing</span> in mind?</h3>
+        <p>Let's build something cool together. Reach out and share your ideas!</p>
+        <a href="mailto:hello@thingdom.com" class="footer-button magnetic">
+          Get In Touch
+        </a>
+      </div>
+      <div class="footer-bottom reveal">
+        <div class="footer-links">
+          <a href="privacy.html">Privacy Policy</a>
+          <a href="terms.html">Terms of Service</a>
+          <a href="contact.html">Contact Us</a>
+        </div>
+        <div class="social-links">
+          <a href="#" aria-label="Twitter">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z">
+              </path>
+            </svg>
+          </a>
+          <a href="#" aria-label="GitHub">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.1.39-1.99 1.03-2.69a3.6 3.6 0 0 1 .1-2.64s.84-.27 2.75 1.02a9.58 9.58 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.4.1 2.64.64.7 1.03 1.6 1.03 2.69 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.72c0 .27.18.58.69.48A10 10 0 0 0 22 12 10 10 0 0 0 12 2Z">
+              </path>
+            </svg>
+          </a>
+          <a href="#" aria-label="Dribbble">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M12 24C5.373 24 0 18.627 0 12S5.373 0 12 0s12 5.373 12 12-5.373 12-12 12zm-2.81-16.485c.997.014 1.89.333 2.67.957-3.354 1.62-5.74 4.44-6.82 7.733-.51-1.55-.42-3.21.26-4.755 1.05-2.38 3.09-4.24 5.56-4.935l-.67.002zm5.79 1.96c-1.35-1.32-3.2-2.11-5.12-2.11-.27 0-.54.01-.8.04 3.79 1.14 6.51 3.93 7.66 7.3.36-1.54.12-3.17-.74-4.63v.01zM8.19 19.31c2.16.96 4.6.93 6.73-.08-1.06 1.48-2.73 2.51-4.62 2.82-.63.09-1.26.1-1.88.02-.08 0-.15-.01-.23-.02v.01z">
+              </path>
+            </svg>
+          </a>
+        </div>
+        <p class="copyright">© 2025 <span class="text-gradient-primary" style="font-weight: 700;">Thingdom</span> — All
+          Rights Reserved.</p>
+        <p class="copyright">
+          Built with <span class="accent-text">❤️</span> and ideas from boring lectures.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Background blobs -->
+  <div class="blob-wrapper">
+    <div class="blob blob-1 gradient-primary animate-float"></div>
+    <div class="blob blob-2 gradient-secondary animate-float"></div>
+    <div class="blob blob-3 gradient-accent animate-float"></div>
+  </div>
+
+  <script>
+    // Smooth scroll
+    function scrollToProjects() {
+      document.getElementById('projects').scrollIntoView({
+        behavior: 'smooth'
+      });
+    }
+
+    // Custom cursor
+    const cursor = document.querySelector('.cursor');
+    const cursorGlow = document.querySelector('.cursor-glow');
+
+    let mouseX = 0;
+    let mouseY = 0;
+    let cursorX = 0;
+    let cursorY = 0;
+
+    document.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+    });
+
+    // Smooth cursor follow
+    function animateCursor() {
+      const speed = 0.15;
+      cursorX += (mouseX - cursorX) * speed;
+      cursorY += (mouseY - cursorY) * speed;
+
+      cursor.style.left = cursorX + 'px';
+      cursor.style.top = cursorY + 'px';
+      cursorGlow.style.left = cursorX + 'px';
+      cursorGlow.style.top = cursorY + 'px';
+
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    // Cursor interactions
+    document.querySelectorAll('button, a, .project-card').forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.classList.add('active'));
+      el.addEventListener('mouseleave', () => cursor.classList.remove('active'));
+    });
+
+    // Particle system
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const particles = [];
+    const particleCount = 80;
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 2 + 0.5;
+        this.speedX = Math.random() * 0.5 - 0.25;
+        this.speedY = Math.random() * 0.5 - 0.25;
+        this.opacity = Math.random() * 0.5 + 0.2;
+      }
+
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+
+        if (this.x > canvas.width) this.x = 0;
+        if (this.x < 0) this.x = canvas.width;
+        if (this.y > canvas.height) this.y = 0;
+        if (this.y < 0) this.y = canvas.height;
+      }
+
+      draw() {
+        ctx.fillStyle = `rgba(168, 85, 247, ${this.opacity})`;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    for (let i = 0; i < particleCount; i++) {
+      particles.push(new Particle());
+    }
+
+    function connectParticles() {
+      for (let a = 0; a < particles.length; a++) {
+        for (let b = a + 1; b < particles.length; b++) {
+          const dx = particles[a].x - particles[b].x;
+          const dy = particles[a].y - particles[b].y;
+          const distance = Math.sqrt(dx * dx + dy * dy);
+
+          if (distance < 120) {
+            const opacity = (1 - distance / 120) * 0.3;
+            ctx.strokeStyle = `rgba(168, 85, 247, ${opacity})`;
+            ctx.lineWidth = 0.5;
+            ctx.beginPath();
+            ctx.moveTo(particles[a].x, particles[a].y);
+            ctx.lineTo(particles[b].x, particles[b].y);
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      particles.forEach(particle => {
+        particle.update();
+        particle.draw();
+      });
+
+      connectParticles();
+      requestAnimationFrame(animateParticles);
+    }
+
+    animateParticles();
+
+    // Resize canvas on window resize
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+
+    // Magnetic effect
+    document.querySelectorAll('.magnetic').forEach(el => {
+      el.addEventListener('mousemove', (e) => {
+        const rect = el.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+
+        el.style.transform = `translate(${x * 0.2}px, ${y * 0.2}px)`;
+      });
+
+      el.addEventListener('mouseleave', () => {
+        el.style.transform = 'translate(0, 0)';
+      });
+    });
+
+    // 3D tilt effect on cards
+    document.querySelectorAll('[data-tilt]').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+
+        const rotateX = (y - centerY) / 10;
+        const rotateY = (centerX - x) / 10;
+
+        card.style.transform = `translateY(-12px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+      });
+
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'translateY(0) rotateX(0) rotateY(0)';
+      });
+    });
+
+    // Scroll reveal
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -100px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.reveal').forEach(el => {
+      observer.observe(el);
+    });
+
+    // Navbar scroll effect
+    let lastScroll = 0;
+    const navbar = document.getElementById('navbar');
+
+    window.addEventListener('scroll', () => {
+      const currentScroll = window.pageYOffset;
+
+      if (currentScroll > 50) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+
+      lastScroll = currentScroll;
+    });
+
+    // Parallax effect on blobs
+    window.addEventListener('scroll', () => {
+      const scrolled = window.pageYOffset;
+      const blobs = document.querySelectorAll('.blob');
+
+      blobs.forEach((blob, index) => {
+        const speed = 0.1 + (index * 0.05);
+        blob.style.transform = `translateY(${scrolled * speed}px)`;
+      });
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reading the Pixels: Intro to Browser-Based OCR — The Alchemist's Lab</title>
+    <meta name="description"
+        content="A technical breakdown of how browser-based scripts can perform Optical Character Recognition (OCR) on game screenshots to extract data." />
+    <meta name="author" content="Thingdom" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@400;500;600&family=Fira+Code:wght@500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/footer.css">
+    <link rel="stylesheet" href="../css/cursor.css">
+    <style>
+        :root {
+            --background: 240 10% 3.9%;
+            --foreground: 0 0% 98%;
+            --primary: 130, 100%, 55%;
+            --primary-foreground: 0 0% 0%;
+            --secondary: 300, 100%, 70%;
+            --muted: 240 5% 25%;
+            --muted-foreground: 240 5% 65%;
+            --accent: 180, 100%, 50%;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            background-color: hsl(var(--background));
+            color: hsl(var(--foreground));
+            overflow-x: hidden;
+            position: relative;
+            /* cursor: none; */
+        }
+
+        body::after,
+        body::before {
+            /* Grid & Scanlines */
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+        }
+
+        body::after {
+            background-image: linear-gradient(hsla(var(--primary), 0.1) 1px, transparent 1px), linear-gradient(90deg, hsla(var(--primary), 0.1) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 0;
+            opacity: 0.5;
+        }
+
+        body::before {
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 255, 255, 0.1) 50%);
+            background-size: 100% 4px;
+            z-index: 2;
+            animation: scan 10s linear infinite;
+            mix-blend-mode: overlay;
+        }
+
+        @keyframes scan {
+            from {
+                background-position: 0 0;
+            }
+
+            to {
+                background-position: 0 100%;
+            }
+        }
+
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        nav {
+            padding: 1.5rem 0;
+            border-bottom: 1px solid hsla(var(--primary), 0.2);
+            position: relative;
+            z-index: 20;
+        }
+
+        nav .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: hsl(var(--foreground));
+        }
+
+        nav h4 {
+            font-weight: 600;
+            font-size: 1.25rem;
+            font-family: 'Fira Code', monospace;
+        }
+
+        nav .text-gradient-primary {
+            color: hsl(var(--primary));
+        }
+
+        .article-header {
+            padding: 6rem 0 4rem;
+            text-align: center;
+        }
+
+        .article-category {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border: 1px solid hsl(var(--secondary));
+            color: hsl(var(--secondary));
+            font-family: 'Fira Code', monospace;
+            font-size: 0.875rem;
+            border-radius: 99px;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+        }
+
+        .article-header h1 {
+            font-size: clamp(2.5rem, 6vw, 3.8rem);
+            font-weight: 800;
+            line-height: 1.1;
+            color: hsl(var(--primary));
+            text-shadow: 0 0 5px hsl(var(--primary)), 0 0 15px hsl(var(--primary));
+        }
+
+        .article-header .subtitle {
+            font-size: 1.25rem;
+            color: hsl(var(--muted-foreground));
+            max-width: 650px;
+            margin: 1.5rem auto 0;
+            line-height: 1.7;
+        }
+
+        main {
+            padding-bottom: 6rem;
+        }
+
+        main h2 {
+            font-size: 2rem;
+            color: hsl(var(--accent));
+            margin-top: 4rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        main h2::before {
+            content: '>';
+            position: absolute;
+            left: 0;
+            top: 0;
+            font-family: 'Fira Code', monospace;
+            text-shadow: 0 0 8px hsl(var(--accent));
+            animation: blink 1.5s infinite steps(1);
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0;
+            }
+        }
+
+        main p {
+            font-size: 1.1rem;
+            color: hsl(var(--muted-foreground));
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+        }
+
+        main ul {
+            list-style: none;
+            padding-left: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        main li {
+            position: relative;
+            padding-left: 2rem;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            color: hsl(var(--muted-foreground));
+            line-height: 1.8;
+        }
+
+        main li::before {
+            content: '//';
+            position: absolute;
+            left: 0;
+            color: hsl(var(--primary));
+            font-family: 'Fira Code', monospace;
+            opacity: 0.6;
+        }
+
+        .code-block {
+            background: #000;
+            padding: 1rem;
+            border-radius: 0.25rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            margin: 2rem 0;
+            border: 1px solid hsla(var(--primary), 0.2);
+            white-space: pre;
+        }
+
+        .code-block .comment {
+            color: #6a9955;
+        }
+
+        .code-block .keyword {
+            color: #c586c0;
+        }
+
+        .code-block .const {
+            color: #4fc1ff;
+        }
+
+        .code-block .string {
+            color: #ce9178;
+        }
+
+        .code-block .function {
+            color: #dcdcaa;
+        }
+    </style>
+</head>
+
+<body class="crt-flicker">
+    <div class="cursor"></div>
+    <div class="cursor-glow"></div>
+    <nav id="navbar">
+        <div class="container">
+            <a href="../index.html" class="logo-link">
+                <h4><span class="text-gradient-primary">Thing</span>dom</h4>
+            </a>
+        </div>
+    </nav>
+
+    <header class="article-header">
+        <div class="container">
+            <span class="article-category">Data Extraction</span>
+            <h1>Reading the Pixels</h1>
+            <p class="subtitle">How does a script read the time from a screenshot? It's not magic, it's technology. This
+                is a primer on browser-based Optical Character Recognition (OCR).</p>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <p>One of the most powerful features of the Time Weaver is its ability to parse a duration directly from a
+                game screenshot. You upload an image, and it extracts the numbers. This guide peels back the curtain on
+                how this process works right inside your web browser.</p>
+
+            <h2>What is Optical Character Recognition?</h2>
+            <p>At its core, OCR is the process of converting images of typed, handwritten, or printed text into
+                machine-encoded text. For our purposes, it's about teaching the computer to "read" the numbers displayed
+                on the screen. While this used to require powerful server-side software, modern JavaScript libraries
+                have made it possible to perform this complex task directly on the user's device, ensuring privacy and
+                speed.</p>
+
+            <h2>The Browser's Toolkit: From Image to Text</h2>
+            <p>The entire process can be broken down into a few key steps, all handled by client-side JavaScript.</p>
+            <ul>
+                <li><strong>Load Image to Canvas:</strong> The first step is to take the uploaded image file and draw it
+                    onto an invisible HTML <code>&lt;canvas&gt;</code> element. The canvas acts as our digital
+                    workbench, allowing us to manipulate the image pixel by pixel.</li>
+                <li><strong>Image Pre-processing:</strong> Raw screenshots are often noisy. Game UIs have gradients,
+                    weird fonts, and distracting backgrounds. To give the OCR engine the best chance of success, we
+                    clean up the image. This involves converting it to grayscale, increasing the contrast, and sometimes
+                    inverting the colors to make the text stand out as clearly as possible.</li>
+                <li><strong>Execution via Tesseract.js:</strong> The heavy lifting is done by a library like
+                    Tesseract.js. It's a JavaScript port of a very popular and powerful open-source OCR engine. We feed
+                    our cleaned-up canvas image to the library.</li>
+                <li><strong>Parsing the Output:</strong> Tesseract.js returns its best guess of the text it found. This
+                    output is often messy. The final step is to use regular expressions (regex) to parse this text,
+                    looking for patterns that match a timer format, like "14d 3h 25m", and ignore the rest of the junk.
+                </li>
+            </ul>
+
+            <div class="code-block"><code class="language-javascript"><span class="comment">// A simplified conceptual look at using Tesseract.js</span>
+
+<span class="keyword">async</span> <span class="keyword">function</span> <span class="function">readTextFromImage</span>(<span class="const">imageFile</span>) {
+  <span class="comment">// Tesseract.js needs a worker to run in the background</span>
+  <span class="keyword">const</span> worker = <span class="keyword">await</span> Tesseract.<span class="function">createWorker</span>(<span class="string">'eng'</span>);
+
+  <span class="comment">// Tell the worker to recognize the image</span>
+  <span class="keyword">const</span> ret = <span class="keyword">await</span> worker.<span class="function">recognize</span>(imageFile);
+  
+  <span class="comment">// The result contains the extracted text</span>
+  console.<span class="function">log</span>(ret.data.text); <span class="comment">// e.g., "Upgrade complete in: 13d 5h 42m"</span>
+
+  <span class="comment">// Clean up the worker process</span>
+  <span class="keyword">await</span> worker.<span class="function">terminate</span>();
+
+  <span class="keyword">return</span> ret.data.text;
+}</code></div>
+
+            <h2>Challenges and The Art of the 'Cheat'</h2>
+            <p>OCR is not foolproof. Unconventional fonts, low-resolution images, or text overlaid on complex
+                backgrounds can all cause errors. Part of the art of building tools like this is in the pre-processing.
+                Sometimes, a full OCR engine is overkill. If we know a timer always appears in the same spot with the
+                same color, a "cheaper" script can simply check the pixel colors in that specific region instead of
+                trying to read it—a less flexible but much faster method.</p>
+            <p>Now you know the secret. It's not magic, but a clever pipeline of image manipulation and pattern
+                recognition, all happening in a matter of seconds before your eyes.</p>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script>
+        // You can copy your existing script logic for the cursor, etc., here
+    </script>
+</body>
+
+</html>
